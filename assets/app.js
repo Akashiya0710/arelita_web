@@ -527,24 +527,8 @@
   // ==================== INITIALIZE FILTERS & COUNTS ====================
   function initHeaderAndFilters() {
     const withImages = characters.filter((c) => c.image);
-    document.getElementById("navCharCount").textContent = characters.length;
-    document.getElementById("navWorldCount").textContent = loreDocs.length;
-    const navAttrEl = document.getElementById("navAttrCount");
-    if (navAttrEl) navAttrEl.textContent = totalAttributeItemsCount;
-    document.getElementById("navStoryCount").textContent = stories.length;
-    document.getElementById("navGalleryCount").textContent = withImages.length;
-    document.getElementById("hasImageCountBadge").textContent = withImages.length;
-
-    const hChars = document.getElementById("heroStatChars");
-    const hImgs = document.getElementById("heroStatImgs");
-    const hLore = document.getElementById("heroStatLore");
-    const hAttrs = document.getElementById("heroStatAttrs");
-    const hStories = document.getElementById("heroStatStories");
-    if (hChars) hChars.textContent = characters.length;
-    if (hImgs) hImgs.textContent = withImages.length;
-    if (hLore) hLore.textContent = loreDocs.length;
-    if (hAttrs) hAttrs.textContent = totalAttributeItemsCount;
-    if (hStories) hStories.textContent = stories.length;
+    const hasImgBadge = document.getElementById("hasImageCountBadge");
+    if (hasImgBadge) hasImgBadge.textContent = withImages.length;
 
     // 現象級移到最上面
     const tierOrder = [
@@ -933,7 +917,8 @@
 
   function getPortraitUrl(imgPath) {
     if (!imgPath) return "";
-    return String(imgPath).replace(/^亞雷利塔角色形象[\/\\]/, "assets/portraits/");
+    const mapped = String(imgPath).replace(/^亞雷利塔角色形象[\/\\]/, "assets/portraits/");
+    return mapped.includes("雷風") ? `${mapped}?v=20261129` : mapped;
   }
 
   function renderCharacterShowcaseCard(c, isModal = false) {
@@ -1453,15 +1438,20 @@
     let pointerNormX = 0;
     let pointerNormY = 0;
 
+    const ZH_NUMS = ["壹", "貳", "叁", "肆", "伍"];
+
     function getSlideMeta(idx) {
       const sl = slides[(idx + slides.length) % slides.length];
-      if (!sl) return { src: "", label: "ARCHIVE", coord: "EPOCH #12026", fx: "worldtree" };
+      if (!sl) return { src: "", label: "ARCHIVE", zhLabel: "五界藏書", coord: "EPOCH #12026", fx: "worldtree" };
       const img = sl.querySelector(".carousel-bg-img, img");
       const badge = sl.querySelector(".carousel-badge");
-      const rawBadge = badge ? badge.textContent.split("//")[0].trim() : "ARCHIVE";
+      const parts = badge ? badge.textContent.split("//") : [];
+      const rawBadge = parts[0] ? parts[0].trim() : "ARCHIVE";
+      const zhBadge = parts[1] ? parts[1].trim() : rawBadge;
       return {
         src: img ? img.getAttribute("src") || "" : "",
         label: rawBadge,
+        zhLabel: zhBadge,
         coord: sl.getAttribute("data-coord") || "EPOCH #12026 // REALM SYNC 99.8%",
         fx: sl.getAttribute("data-fx-theme") || "worldtree"
       };
@@ -1473,15 +1463,26 @@
       const curMeta = getSlideMeta(currentIdx);
       const prevMeta = getSlideMeta(prevIdx);
       const nextMeta = getSlideMeta(nextIdx);
+      const isAnc = getActiveStyleMode() === "ancient";
       if (sidePrevImg && prevMeta.src) sidePrevImg.src = prevMeta.src;
       if (sideNextImg && nextMeta.src) sideNextImg.src = nextMeta.src;
-      if (sidePrevNum) sidePrevNum.textContent = String(prevIdx + 1).padStart(2, "0");
-      if (sideNextNum) sideNextNum.textContent = String(nextIdx + 1).padStart(2, "0");
-      if (sidePrevTitle) sidePrevTitle.textContent = prevMeta.label;
-      if (sideNextTitle) sideNextTitle.textContent = nextMeta.label;
-      if (sidePrevMeta) sidePrevMeta.textContent = `SECTOR // 0${prevIdx + 1} · ${prevMeta.label.slice(0, 14)}`;
-      if (sideNextMeta) sideNextMeta.textContent = `SECTOR // 0${nextIdx + 1} · ${nextMeta.label.slice(0, 14)}`;
-      if (coordTag) coordTag.textContent = curMeta.coord;
+      if (sidePrevNum) sidePrevNum.textContent = isAnc ? `卷${ZH_NUMS[prevIdx] || prevIdx + 1}` : String(prevIdx + 1).padStart(2, "0");
+      if (sideNextNum) sideNextNum.textContent = isAnc ? `卷${ZH_NUMS[nextIdx] || nextIdx + 1}` : String(nextIdx + 1).padStart(2, "0");
+      if (sidePrevTitle) sidePrevTitle.textContent = isAnc ? prevMeta.zhLabel : prevMeta.label;
+      if (sideNextTitle) sideNextTitle.textContent = isAnc ? nextMeta.zhLabel : nextMeta.label;
+      if (sidePrevMeta) {
+        sidePrevMeta.textContent = isAnc
+          ? `卷帙 ・ 第${ZH_NUMS[prevIdx] || prevIdx + 1}卷 · ${prevMeta.zhLabel}`
+          : `SECTOR // 0${prevIdx + 1} · ${prevMeta.label.slice(0, 14)}`;
+      }
+      if (sideNextMeta) {
+        sideNextMeta.textContent = isAnc
+          ? `卷帙 ・ 第${ZH_NUMS[nextIdx] || nextIdx + 1}卷 · ${nextMeta.zhLabel}`
+          : `SECTOR // 0${nextIdx + 1} · ${nextMeta.label.slice(0, 14)}`;
+      }
+      if (coordTag) {
+        coordTag.textContent = isAnc ? `古神紀至救贖紀 ・ ${curMeta.zhLabel}` : curMeta.coord;
+      }
       activeFxTheme = curMeta.fx;
       burstEnergy = 1.0;
     }
@@ -1615,6 +1616,11 @@
       const dt = Math.min(80, Math.max(0, nowTs - lastTickTs));
       lastTickTs = nowTs;
 
+      if (document.hidden || document.body.classList.contains("intro-active")) {
+        requestAnimationFrame(animateHomeStage);
+        return;
+      }
+
       if (state.activeTab === "home") {
         if (!isHovered) {
           slideElapsedMs += dt;
@@ -1632,14 +1638,17 @@
           const h = fxCanvas.height;
           ctx.clearRect(0, 0, w, h);
 
-          const pal = SLIDE_FX_PALETTES[activeFxTheme] || SLIDE_FX_PALETTES.worldtree;
+          const isAncientStyle = getActiveStyleMode() === "ancient";
+          const pal = isAncientStyle
+            ? { primary: "#f7dc9c", secondary: "#ff9d3b", glow: "rgba(229, 185, 98, 0.42)" }
+            : (SLIDE_FX_PALETTES[activeFxTheme] || SLIDE_FX_PALETTES.worldtree);
           if (burstEnergy > 0.01) {
             burstEnergy *= 0.92;
             const grad = ctx.createRadialGradient(w * 0.5, h * 0.42, 10, w * 0.5, h * 0.42, w * 0.55);
             grad.addColorStop(0, pal.glow);
             grad.addColorStop(1, "rgba(0,0,0,0)");
             ctx.save();
-            ctx.globalAlpha = burstEnergy * 0.52;
+            ctx.globalAlpha = burstEnergy * 0.45;
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, w, h);
             ctx.restore();
@@ -1647,9 +1656,9 @@
 
           for (let i = 0; i < particles.length; i++) {
             const p = particles[i];
-            p.phase += 0.035;
-            const speedMul = 1 + burstEnergy * 2.4;
-            p.x += (p.vx + Math.sin(p.phase) * 0.25 + pointerNormX * 0.35) * speedMul;
+            p.phase += 0.032;
+            const speedMul = 1 + burstEnergy * 2.2;
+            p.x += (p.vx + Math.sin(p.phase) * 0.22 + pointerNormX * 0.3) * speedMul;
             p.y += p.vy * speedMul;
 
             if (p.y < -15) {
@@ -1659,16 +1668,14 @@
             if (p.x < -15) p.x = w + 10;
             if (p.x > w + 15) p.x = -10;
 
-            const pulseAlpha = Math.max(0.08, Math.min(0.95, p.alpha * (0.7 + 0.3 * Math.sin(p.phase))));
+            const pulseAlpha = Math.max(0.08, Math.min(0.92, p.alpha * (0.7 + 0.3 * Math.sin(p.phase))));
             const col = p.isSecondary ? pal.secondary : pal.primary;
 
-            ctx.save();
             ctx.globalAlpha = pulseAlpha;
             ctx.fillStyle = col;
-            ctx.shadowColor = col;
-            ctx.shadowBlur = 10;
 
             if (p.isDiamond) {
+              ctx.save();
               ctx.translate(p.x, p.y);
               ctx.rotate(p.phase * 0.5);
               ctx.beginPath();
@@ -1678,13 +1685,14 @@
               ctx.lineTo(-p.size * 1.3, 0);
               ctx.closePath();
               ctx.fill();
+              ctx.restore();
             } else {
               ctx.beginPath();
               ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
               ctx.fill();
             }
-            ctx.restore();
           }
+          ctx.globalAlpha = 1;
         }
       }
 
@@ -3176,14 +3184,20 @@
     updateBodyModalState();
   }
 
-  // ==================== BGM AUDIO ENGINE (Hikari MP3 & CUSTOM AUDIO) ====================
-  const DEFAULT_BGM_SRC = "Hikari - Clovis Reyes & VDYCD - VDYCD.mp3";
+  // ==================== BGM AUDIO ENGINE (望明月 & Hikari MP3 & CUSTOM AUDIO) ====================
+  const PGR_DEFAULT_BGM_SRC = "Hikari - Clovis Reyes & VDYCD - VDYCD.mp3";
+  const ANCIENT_DEFAULT_BGM_SRC = "望月明 - Soulloom苏洛牧.mp3";
+
+  function getActiveStyleMode() {
+    const raw = document.documentElement.getAttribute("data-style") || localStorage.getItem("arelita_style_mode") || "ancient";
+    return raw === "ancient" ? "ancient" : "tech";
+  }
 
   const savedBgmVolRaw = localStorage.getItem("arelita_bgm_vol");
   const bgmSystem = {
     isPlaying: false,
-    track: "hikari", // 'hikari' | 'custom'
-    volume: (savedBgmVolRaw !== null && savedBgmVolRaw !== "" ? Number(savedBgmVolRaw) : 5) / 100,
+    track: getActiveStyleMode() === "ancient" ? "wangmingyue" : "hikari", // 'wangmingyue' | 'hikari' | 'custom'
+    volume: (savedBgmVolRaw !== null && savedBgmVolRaw !== "" ? Number(savedBgmVolRaw) : 8) / 100,
     ctx: null,
     customObjectUrl: "",
     pendingAutoPlay: false,
@@ -3203,11 +3217,11 @@
         audioEl.src = bgmSystem.customObjectUrl;
       }
     } else {
-      bgmSystem.track = "hikari";
-      const targetSrc = encodeURI(DEFAULT_BGM_SRC);
+      const targetFile = bgmSystem.track === "wangmingyue" ? ANCIENT_DEFAULT_BGM_SRC : PGR_DEFAULT_BGM_SRC;
+      const targetEncoded = encodeURI(targetFile);
       const currentAttr = audioEl.getAttribute("src") || "";
-      if (currentAttr !== DEFAULT_BGM_SRC && !audioEl.src.endsWith(targetSrc)) {
-        audioEl.setAttribute("src", DEFAULT_BGM_SRC);
+      if (currentAttr !== targetFile && !audioEl.src.endsWith(targetEncoded)) {
+        audioEl.setAttribute("src", targetFile);
       }
     }
     audioEl.loop = true;
@@ -3317,7 +3331,12 @@
     }
     if (pgrAudioBtn && pgrAudioText) {
       pgrAudioBtn.classList.toggle("playing", bgmSystem.isPlaying);
-      pgrAudioText.textContent = bgmSystem.isPlaying ? "AUDIO ON" : "AUDIO OFF";
+      const isAnc = getActiveStyleMode() === "ancient";
+      if (isAnc) {
+        pgrAudioText.textContent = bgmSystem.isPlaying ? "雅樂：奏鳴" : "雅樂：靜音";
+      } else {
+        pgrAudioText.textContent = bgmSystem.isPlaying ? "AUDIO ON" : "AUDIO OFF";
+      }
     }
     if (volSlider && volValue) {
       const pct = Math.round(bgmSystem.volume * 100);
@@ -3343,30 +3362,19 @@
   }
 
   function initBgmControls() {
-    const toggleBtn = document.getElementById("bgmToggleBtn");
-    const menuBtn = document.getElementById("bgmMenuBtn");
     const popover = document.getElementById("bgmPopover");
     const volSlider = document.getElementById("bgmVolumeSlider");
     const fileInput = document.getElementById("bgmFileInput");
     const customTrackBtn = document.getElementById("bgmCustomTrackBtn");
     const audioEl = getBgmAudioElement();
 
-    bgmSystem.track = "hikari";
-    localStorage.setItem("arelita_bgm_track", "hikari");
+    const defaultTrack = getActiveStyleMode() === "ancient" ? "wangmingyue" : "hikari";
+    bgmSystem.track = defaultTrack;
+    localStorage.setItem("arelita_bgm_track", defaultTrack);
     ensureBgmAudioSource();
     updateBgmUI();
 
-    if (toggleBtn) {
-      toggleBtn.addEventListener("click", () => {
-        setBgmPlaying(!bgmSystem.isPlaying);
-      });
-    }
-
-    if (menuBtn && popover) {
-      menuBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        popover.classList.toggle("hidden");
-      });
+    if (popover) {
       popover.addEventListener("click", (e) => {
         e.stopPropagation();
       });
@@ -3391,7 +3399,13 @@
     document.querySelectorAll(".bgm-track-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const chosen = btn.getAttribute("data-bgm-track");
-        bgmSystem.track = chosen === "custom" && bgmSystem.customObjectUrl ? "custom" : "hikari";
+        if (chosen === "custom" && bgmSystem.customObjectUrl) {
+          bgmSystem.track = "custom";
+        } else if (chosen === "wangmingyue") {
+          bgmSystem.track = "wangmingyue";
+        } else {
+          bgmSystem.track = "hikari";
+        }
         localStorage.setItem("arelita_bgm_track", bgmSystem.track);
         ensureBgmAudioSource();
         if (audioEl) {
@@ -3420,12 +3434,122 @@
 
   // ==================== THEME & SCROLL CONTROLS ====================
   function applyTheme() {
+    const rawMode = localStorage.getItem("arelita_style_mode") || "ancient";
+    const styleMode = rawMode === "ancient" ? "ancient" : "tech";
     state.theme = "pgr";
     document.documentElement.setAttribute("data-theme", "pgr");
-    localStorage.setItem("arelita_theme", "pgr");
+    document.documentElement.setAttribute("data-style", styleMode);
+
     const pal = localStorage.getItem("arelita_pgr_palette") || "blue";
     state.pgrPalette = pal;
-    document.documentElement.setAttribute("data-pgr-palette", pal);
+    if (styleMode === "tech") {
+      document.documentElement.setAttribute("data-pgr-palette", pal);
+    } else {
+      document.documentElement.removeAttribute("data-pgr-palette");
+    }
+
+    const ancPal = localStorage.getItem("arelita_ancient_palette") || "night";
+    const isAncDay = ancPal === "day";
+    document.documentElement.setAttribute("data-ancient-palette", isAncDay ? "day" : "night");
+
+    const brandMain = document.getElementById("pgrTopBrandMain");
+    const brandSub = document.getElementById("pgrTopBrandSub");
+    const subBarText = document.querySelector(".pgr-sh-sub-text");
+    const btmBrand = document.getElementById("pgrBottomBrandText");
+    const btmCenter = document.getElementById("pgrBottomCenterText");
+    const btmSerial = document.getElementById("pgrBottomSerialText");
+    const homeSpaced = document.querySelector(".pgr-hc-spaced-text");
+    const beamTopOrn = document.querySelector(".ancient-door-beam.beam-top .ancient-beam-ornament");
+    const plaqueKicker = document.querySelector(".ancient-plaque-kicker");
+
+    if (styleMode === "ancient") {
+      const editionLabel = isAncDay ? "晴晝長安" : "燈火長安";
+      if (brandMain) brandMain.textContent = "亞雷利塔";
+      if (brandSub) brandSub.textContent = `${editionLabel}・五界藏書`;
+      if (subBarText) subBarText.textContent = `${editionLabel} ・ 亞雷利塔藏書閣`;
+      if (btmBrand) btmBrand.textContent = `亞雷利塔 ・ ${editionLabel} ・ 五界藏書閣`;
+      if (btmCenter) btmCenter.textContent = isAncDay ? "❖ 晴晝藏書閣 ❖" : "❖ 夜明藏書閣 ❖";
+      if (btmSerial) btmSerial.textContent = "卷帙 ・ 壹柒柒人物譜";
+      if (homeSpaced) {
+        homeSpaced.innerHTML = isAncDay
+          ? "亞 雷 利 塔 &nbsp;&nbsp; ・ &nbsp;&nbsp; 晴 晝 長 安 &nbsp;&nbsp; ・ &nbsp;&nbsp; 五 界 藏 書 閣"
+          : "亞 雷 利 塔 &nbsp;&nbsp; ・ &nbsp;&nbsp; 萬 家 燈 火 &nbsp;&nbsp; ・ &nbsp;&nbsp; 五 界 藏 書 閣";
+      }
+      if (beamTopOrn) {
+        beamTopOrn.innerHTML = isAncDay
+          ? "❖ &nbsp; 晴 晝 長 安 ・ 五 界 藏 書 閣 &nbsp; ❖"
+          : "❖ &nbsp; 燈 火 長 安 ・ 五 界 藏 書 閣 &nbsp; ❖";
+      }
+      if (plaqueKicker) {
+        plaqueKicker.textContent = isAncDay ? "歲 次 紀 年 ・ 晴 晝 長 安" : "歲 次 紀 年 ・ 燈 火 長 安";
+      }
+
+      // Convert Left Rail, Five Realms Bar, Carousel Frame & 6-Plaque Dock labels to Pure Classical Chinese
+      const railEnMap = {
+        home: "卷壹 ・ 首頁",
+        characters: "卷貳 ・ 群英",
+        world: "卷叁 ・ 山河",
+        attributes: "卷肆 ・ 萬象",
+        stories: "卷伍 ・ 奇譚",
+        gallery: "卷陸 ・ 丹青",
+        others: "卷柒 ・ 星盤"
+      };
+      document.querySelectorAll(".pgr-rail-item[data-pgr-tab]").forEach((btn) => {
+        const key = btn.getAttribute("data-pgr-tab");
+        const enEl = btn.querySelector(".pgr-rail-en");
+        if (enEl && railEnMap[key]) enEl.textContent = railEnMap[key];
+      });
+
+      const wtLabel = document.querySelector(".pgr-wt-label span:last-child");
+      if (wtLabel) wtLabel.textContent = "五界門扉 ・ 靈脈共鳴";
+      const realmSubs = ["二十五國", "垂直九層", "浮空聖域", "晝夜顛倒", "無色境域"];
+      document.querySelectorAll(".pgr-realm-chip .rc-sub").forEach((el, idx) => {
+        if (realmSubs[idx]) el.textContent = realmSubs[idx];
+      });
+
+      const prevArrowTxt = document.querySelector("#pgrSidePreviewLeft .pgr-sp-arrow span:last-child");
+      if (prevArrowTxt) prevArrowTxt.textContent = "上一卷 ・ 輿圖";
+      const nextArrowTxt = document.querySelector("#pgrSidePreviewRight .pgr-sp-arrow span:first-child");
+      if (nextArrowTxt) nextArrowTxt.textContent = "下一卷 ・ 輿圖";
+      const frameBrandTxt = document.querySelector(".pgr-frame-brand-tag span:last-child");
+      if (frameBrandTxt) frameBrandTxt.textContent = `${editionLabel} ・ 亞雷利塔藏書閣`;
+
+      document.querySelectorAll(".carousel-slide .carousel-badge").forEach((b) => {
+        if (!b.hasAttribute("data-orig-badge")) {
+          b.setAttribute("data-orig-badge", b.textContent);
+        }
+        const orig = b.getAttribute("data-orig-badge") || "";
+        const zhPart = orig.split("//")[1];
+        if (zhPart) b.textContent = `❖ ${zhPart.trim()} ❖`;
+      });
+
+      const dockAncientMeta = [
+        ["卷壹 ・ 群英譜", "角色陣營圖鑑 (177)"],
+        ["卷貳 ・ 丹青閣", "角色立繪畫廊 (36)"],
+        ["卷叁 ・ 羈絆錄", "角色關係圖譜 ↗"],
+        ["卷肆 ・ 演武堂", "戰力能力對比 ↗"],
+        ["卷伍 ・ 封神榜", "全角色排行榜 ↗"],
+        ["卷陸 ・ 觀星台", "角色召喚模擬 ↗"]
+      ];
+      document.querySelectorAll(".pgr-home-dock .pgr-dock-btn").forEach((btn, idx) => {
+        const cEl = btn.querySelector(".pgr-db-code");
+        const tEl = btn.querySelector(".pgr-db-title");
+        const wEl = btn.querySelector(".pgr-db-watermark");
+        if (dockAncientMeta[idx]) {
+          if (cEl) cEl.textContent = dockAncientMeta[idx][0];
+          if (tEl) tEl.textContent = dockAncientMeta[idx][1];
+          if (wEl) wEl.textContent = ["壹", "貳", "叁", "肆", "伍", "陸"][idx];
+        }
+      });
+    } else {
+      if (brandMain) brandMain.textContent = "ARELITA";
+      if (brandSub) brandSub.textContent = "WORLD ARCHIVE";
+      if (subBarText) subBarText.textContent = "TACTICAL ARCHIVE // ARELITA";
+      if (btmBrand) btmBrand.textContent = "ARELITA FORCE // TACTICAL TERMINAL";
+      if (btmCenter) btmCenter.textContent = "▽ CAUTION";
+      if (btmSerial) btmSerial.textContent = "SYS.VER // ARL-177-PGR";
+      if (homeSpaced) homeSpaced.innerHTML = "T H E &nbsp;&nbsp; A R E L I T A &nbsp;&nbsp; W O R L D &nbsp;&nbsp; A R C H I V E &nbsp;&nbsp; // &nbsp;&nbsp; 五 界 戰 術 終 端";
+    }
   }
 
   // ==================== EVENT LISTENERS ====================
@@ -3435,15 +3559,9 @@
       document.body.appendChild(bgmPop);
     }
 
-    // Floating header shadow & Back-to-top button visibility on scroll
-    const siteHeader = document.getElementById("siteHeader");
     const backToTopBtn = document.getElementById("backToTopBtn");
-
     function handleWindowScroll() {
       const y = window.scrollY || document.documentElement.scrollTop || 0;
-      if (siteHeader) {
-        siteHeader.classList.toggle("scrolled", y > 12);
-      }
       if (backToTopBtn) {
         backToTopBtn.classList.toggle("visible", y > 240);
       }
@@ -3458,14 +3576,7 @@
       });
     }
 
-    document.querySelectorAll(".nav-tab[data-tab]").forEach((tabBtn) => {
-      tabBtn.addEventListener("click", () => {
-        const target = tabBtn.getAttribute("data-tab");
-        if (target) switchTab(target);
-      });
-    });
-
-    // PGR Left Tactical Rail items & collapse toggle
+    // Left Navigation Rail items & collapse toggle
     document.querySelectorAll(".pgr-rail-item[data-pgr-tab]").forEach((railBtn) => {
       railBtn.addEventListener("click", () => {
         const target = railBtn.getAttribute("data-pgr-tab");
@@ -3478,7 +3589,7 @@
 
     // Pre-warm characters tab on pointer hover so clicking DATA is instant 0ms
     const prewarmDataTriggers = document.querySelectorAll(
-      '.pgr-rail-item[data-pgr-tab="characters"], [data-goto-tab="characters"], [data-quick-tab="characters"], .pgr-bottom-chip:first-child'
+      '.pgr-rail-item[data-pgr-tab="characters"], [data-goto-tab="characters"]'
     );
     prewarmDataTriggers.forEach((el) => {
       el.addEventListener("pointerenter", () => {
@@ -3496,17 +3607,6 @@
       });
     }
 
-    document.querySelectorAll("[data-quick-tab]").forEach((card) => {
-      card.addEventListener("click", () => {
-        const target = card.getAttribute("data-quick-tab");
-        switchTab(target);
-      });
-    });
-
-    document.getElementById("brandHome").addEventListener("click", () => {
-      switchTab("home");
-    });
-
     const pgrTopBrand = document.getElementById("pgrTopBrand");
     if (pgrTopBrand) {
       pgrTopBrand.addEventListener("click", () => {
@@ -3519,11 +3619,7 @@
     if (pgrSearchMirror) {
       pgrSearchMirror.addEventListener("input", () => {
         const q = pgrSearchMirror.value;
-        const mainSearch = document.getElementById("globalSearchInput");
-        const mainClear = document.getElementById("clearSearchBtn");
-        if (mainSearch) mainSearch.value = q;
         state.searchQuery = q;
-        if (mainClear) mainClear.classList.toggle("hidden", !q);
         if (state.activeTab !== "characters") {
           switchTab("characters");
         } else {
@@ -3536,32 +3632,74 @@
       });
     }
 
-    function updatePaletteUI() {
-      const isBlue = (document.documentElement.getAttribute("data-pgr-palette") || "blue") === "blue";
-      const paletteText = document.getElementById("pgrPaletteText");
-      if (paletteText) {
-        paletteText.textContent = isBlue ? "AZURE BLUE" : "CRIMSON RED";
-      }
+    function updateStyleAndPaletteControlsUI() {
+      const isAncient = getActiveStyleMode() === "ancient";
+      const styleBtn = document.getElementById("styleModeToggleBtn");
+      const styleIcon = document.getElementById("styleModeIcon");
+      const styleText = document.getElementById("styleModeText");
       const paletteBtn = document.getElementById("pgrPaletteToggleBtn");
-      if (paletteBtn) {
-        paletteBtn.setAttribute(
-          "title",
-          isBlue ? "目前為【戰術湛藍】模式，點擊切換為【戰術黑紅】" : "目前為【戰術黑紅】模式，點擊切換為【戰術湛藍】"
-        );
+      const paletteText = document.getElementById("pgrPaletteText");
+
+      if (isAncient) {
+        const ancPal = localStorage.getItem("arelita_ancient_palette") || "night";
+        const isDay = ancPal === "day";
+        if (styleIcon) styleIcon.textContent = "⚔️";
+        if (styleText) styleText.textContent = "科技戰術";
+        if (styleBtn) styleBtn.setAttribute("title", "目前為【中華古風版】，點擊切換至【科技戰術版】");
+        if (paletteText) {
+          paletteText.textContent = isDay ? "☀️ 白晝版・晴晝長安" : "🌙 夜晚版・燈火長安";
+        }
+        if (paletteBtn) {
+          paletteBtn.setAttribute(
+            "title",
+            isDay
+              ? "目前為中華古風【白晝版：晴晝長安】，點擊切換為【夜晚版：燈火長安】"
+              : "目前為中華古風【夜晚版：燈火長安】，點擊切換為【白晝版：晴晝長安】"
+          );
+        }
+      } else {
+        if (styleIcon) styleIcon.textContent = "🏮";
+        if (styleText) styleText.textContent = "中華古風";
+        if (styleBtn) styleBtn.setAttribute("title", "目前為【科技戰術版】，點擊切換至【中華古風版】");
+        const isBlue = (localStorage.getItem("arelita_pgr_palette") || "blue") === "blue";
+        if (paletteText) paletteText.textContent = isBlue ? "AZURE BLUE" : "CRIMSON RED";
+        if (paletteBtn) {
+          paletteBtn.setAttribute(
+            "title",
+            isBlue ? "目前為【戰術湛藍】模式，點擊切換為【戰術黑紅】" : "目前為【戰術黑紅】模式，點擊切換為【戰術湛藍】"
+          );
+        }
       }
+    }
+
+    const styleModeToggleBtn = document.getElementById("styleModeToggleBtn");
+    if (styleModeToggleBtn) {
+      styleModeToggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const nextMode = getActiveStyleMode() === "ancient" ? "tech" : "ancient";
+        localStorage.setItem("arelita_style_mode", nextMode);
+        location.reload();
+      });
     }
 
     const pgrPaletteToggleBtn = document.getElementById("pgrPaletteToggleBtn");
     if (pgrPaletteToggleBtn) {
       pgrPaletteToggleBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        const cur = document.documentElement.getAttribute("data-pgr-palette") || "blue";
+        if (getActiveStyleMode() === "ancient") {
+          const curAnc = localStorage.getItem("arelita_ancient_palette") || "night";
+          const nextAnc = curAnc === "day" ? "night" : "day";
+          localStorage.setItem("arelita_ancient_palette", nextAnc);
+          location.reload();
+          return;
+        }
+        const cur = localStorage.getItem("arelita_pgr_palette") || "blue";
         const next = cur === "blue" ? "crimson" : "blue";
         localStorage.setItem("arelita_pgr_palette", next);
         location.reload();
       });
-      updatePaletteUI();
     }
+    updateStyleAndPaletteControlsUI();
 
     const pgrAudioMirrorBtn = document.getElementById("pgrAudioMirrorBtn");
     if (pgrAudioMirrorBtn) {
@@ -3611,25 +3749,6 @@
 
     document.getElementById("filterRace").addEventListener("change", (e) => {
       state.filterRace = e.target.value;
-      renderCharacters();
-    });
-
-    const searchInput = document.getElementById("globalSearchInput");
-    const clearBtn = document.getElementById("clearSearchBtn");
-    searchInput.addEventListener("input", () => {
-      state.searchQuery = searchInput.value;
-      clearBtn.classList.toggle("hidden", !state.searchQuery);
-      if (state.activeTab !== "characters") {
-        switchTab("characters");
-      } else {
-        renderCharacters();
-      }
-    });
-
-    clearBtn.addEventListener("click", () => {
-      searchInput.value = "";
-      state.searchQuery = "";
-      clearBtn.classList.add("hidden");
       renderCharacters();
     });
 
@@ -3783,8 +3902,9 @@
     const pageEl = document.getElementById("pgrCsPageNum");
     const relLink = document.getElementById("pgrCsRelLink");
 
+    const isAnc = getActiveStyleMode() === "ancient";
     if (nameEl) nameEl.innerHTML = formatCharacterDisplayName(c.name);
-    if (epEl) epEl.textContent = `OMNIFRAME // ${epithet}`;
+    if (epEl) epEl.textContent = isAnc ? `稱號 ・ ${epithet}` : `OMNIFRAME // ${epithet}`;
     if (bioEl) bioEl.textContent = bioText;
     if (facEl) facEl.textContent = `${c.realm}・${c.faction}${c.subFaction ? " / " + c.subFaction : ""}`;
     if (tierEl) tierEl.textContent = c.power || "UNRANKED";
@@ -3804,7 +3924,9 @@
       imgEl.classList.add("is-switching", transMode);
     }
     if (ribEl) {
-      ribEl.textContent = `ARELITA // ${c.faction} // ${c.name} // ${c.power || "CONSTRUCT"}`;
+      ribEl.textContent = isAnc
+        ? `亞雷利塔 ・ ${c.faction} ・ ${c.name} ・ ${c.power || "群英"}`
+        : `ARELITA // ${c.faction} // ${c.name} // ${c.power || "CONSTRUCT"}`;
     }
     if (bgNameEl) {
       bgNameEl.textContent = c.faction || "CONSTRUCT";
@@ -3812,7 +3934,7 @@
     if (pageEl) {
       const curStr = String(pgrConstructIdx + 1).padStart(2, "0");
       const totStr = String(pgrConstructList.length).padStart(2, "0");
-      pageEl.textContent = `■ ${curStr} / ${totStr} ■`;
+      pageEl.textContent = isAnc ? `❖ 卷 ${curStr} / ${totStr} ❖` : `■ ${curStr} / ${totStr} ■`;
     }
     if (relLink) {
       relLink.href = `relations.html?char=${encodeURIComponent(c.name)}`;
@@ -4031,8 +4153,21 @@
     others: { code: "EVENT 07", title: "OTHERS // 關係圖與擴充系統", page: "07", watermark: "SYSTEMS" }
   };
 
+  const ANCIENT_TAB_TELEMETRY = {
+    home: { code: "卷 壹", title: "月夜臨川 ・ 五界藏書總覽", page: "壹", watermark: "亞雷利塔" },
+    characters: { code: "卷 貳", title: "群英譜錄 ・ 角色陣營圖鑑", page: "貳", watermark: "群英譜" },
+    world: { code: "卷 叁", title: "山河輿圖 ・ 世界觀與設定", page: "叁", watermark: "山河志" },
+    attributes: { code: "卷 肆", title: "萬象法則 ・ 全屬性圖鑑", page: "肆", watermark: "萬象錄" },
+    stories: { code: "卷 伍", title: "奇譚傳記 ・ 劇情文庫", page: "伍", watermark: "奇譚傳" },
+    gallery: { code: "卷 陸", title: "丹青畫卷 ・ 角色形象立繪", page: "陸", watermark: "丹青閣" },
+    others: { code: "卷 柒", title: "百器星盤 ・ 關係圖與擴充系統", page: "柒", watermark: "星盤錄" }
+  };
+
   function updatePgrSectionHud(tabName) {
-    const meta = PGR_TAB_TELEMETRY[tabName] || PGR_TAB_TELEMETRY.home;
+    const isAncient = getActiveStyleMode() === "ancient";
+    const isAncDay = (localStorage.getItem("arelita_ancient_palette") || "night") === "day";
+    const table = isAncient ? ANCIENT_TAB_TELEMETRY : PGR_TAB_TELEMETRY;
+    const meta = table[tabName] || table.home;
     const evL = document.getElementById("pgrEventLeft");
     const evR = document.getElementById("pgrEventRight");
     const titleEl = document.getElementById("pgrSectionTitle");
@@ -4040,8 +4175,18 @@
     const wmEl = document.getElementById("pgrBgWatermark");
     if (evL) evL.textContent = meta.code;
     if (evR) evR.textContent = meta.code;
-    if (titleEl) titleEl.textContent = meta.title;
-    if (pageEl) pageEl.innerHTML = `PAGE - <strong>${meta.page}</strong> / 07`;
+    if (titleEl) {
+      if (isAncient && tabName === "home") {
+        titleEl.textContent = isAncDay ? "晴晝長安 ・ 五界藏書總覽" : "燈火長安 ・ 五界藏書總覽";
+      } else {
+        titleEl.textContent = meta.title;
+      }
+    }
+    if (pageEl) {
+      pageEl.innerHTML = isAncient
+        ? `卷帙 - <strong>${meta.page}</strong> / 柒`
+        : `PAGE - <strong>${meta.page}</strong> / 07`;
+    }
     if (wmEl) wmEl.textContent = meta.watermark;
 
     document.querySelectorAll(".pgr-rail-item[data-pgr-tab]").forEach((btn) => {
@@ -4053,21 +4198,12 @@
     state.activeTab = tabName;
     ensureTabRendered(tabName);
     updatePgrSectionHud(tabName);
-    document.querySelectorAll(".nav-tab").forEach((b) => {
-      const isActive = b.getAttribute("data-tab") === tabName;
-      b.classList.toggle("active", isActive);
-      if (isActive && typeof b.scrollIntoView === "function") {
-        try {
-          b.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-        } catch (e) {}
-      }
-    });
     document.querySelectorAll(".tab-panel").forEach((p) => {
       p.classList.toggle("active", p.id === `tab-${tabName}`);
     });
   }
 
-  // ==================== OPENING INTRO SPLASH & 5-THEME SFX SYNTHESIZER ====================
+  // ==================== OPENING INTRO SPLASH (TECH BLAST-GATES & ANCIENT SLIDING DOORS 拉門) ====================
   const INTRO_THEME_CONFIGS = {
     pgr: {
       badge: "⚔️ ARELITA TACTICAL TERMINAL // 黑紅戰術終端",
@@ -4078,85 +4214,8 @@
       coreSvg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="16,2 29,16 16,30 3,16"/><line x1="16" y1="8" x2="16" y2="24"/><line x1="8" y1="16" x2="24" y2="16"/></svg>`,
       stage1: (c) => `DECRYPTING ${c} CONSTRUCT DOSSIERS...`,
       stage2: (s) => `VERIFYING ${s} COMBAT CHRONICLES...`,
-      stage3: "TACTICAL TERMINAL ONLINE // 戰雙黑紅戰術終端連線完成",
-    },
-    ocean: {
-      badge: "🌊 ABYSSAL OCEAN REALM // 夏日海洋領域",
-      kicker: "AQUA RESONANCE // SYNCHRONIZING CORAL SANCTUARY",
-      subtitle: "ABYSSAL TIDE & LUMINOUS ARCHIPELAGO ARCHIVE",
-      telemetryLeft: "DEPTH // 1,280M CORAL TRENCH",
-      telemetryRight: "🔊 SFX: SONAR & WATER HARP",
-      coreSvg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3v26M16 3l-4 5M16 3l4 5M8 10c0 5 3.5 8 8 8s8-3 8-8M8 10l-2 3M24 10l2 3M11 25h10"/></svg>`,
-      stage1: (c) => `SONAR PINGING ${c} ARCHIVE NODES...`,
-      stage2: (s) => `SURFACING ${s} ABYSSAL CHRONICLES...`,
-      stage3: "OCEAN REALM ONLINE // 碧海領域展開完成",
-    },
-    beach: {
-      badge: "🏖️ SUNNY RESORT COAST // 假日海灘領域",
-      kicker: "TROPICAL BREEZE // WELCOME TO SUNNY EMERALD SHORE",
-      subtitle: "GOLDEN BEACH, AZURE SURF & SWAYING PALMS ARCHIVE",
-      telemetryLeft: "CLIMATE // 28°C SUNSHINE & TROPICAL BREEZE",
-      telemetryRight: "🔊 SFX: TROPICAL MARIMBA & OCEAN SURF WASH",
-      coreSvg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="11" r="5"/><path d="M4 27c4-3 8 0 12-2s8 0 12-2M2 29c5-2 9 1 14-1s9 1 14-1M16 16v3"/></svg>`,
-      stage1: (c) => `WARMING ${c} SUNLIT ARCHIVE DOSSIERS...`,
-      stage2: (s) => `SURFING ${s} TROPICAL BREEZE CHRONICLES...`,
-      stage3: "BEACH RESORT ONLINE // 陽光海灘度假領域展開",
-    },
-    bubble: {
-      badge: "🌸 SWEET PINK SAKURA // 夢幻粉紅櫻花領域",
-      kicker: "SAKURA RESONANCE // AWAKENING DREAMY PINK SAKURA REALM",
-      subtitle: "DREAMY PASTEL PINK, SAKURA PETALS & SWEET BLOSSOMS ARCHIVE",
-      telemetryLeft: "SWEETNESS // 100% SAKURA HARMONIC RESONANCE",
-      telemetryRight: "💖 SFX: SAKURA CELESTE & BUBBLE POPPING CHIMES",
-      coreSvg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 28s-9-6.5-11.5-11.5C2.5 12 5.5 6 11 6c3 0 5 2.5 5 2.5S18 6 21 6c5.5 0 8.5 6 6.5 10.5C25 21.5 16 28 16 28z"/><circle cx="24" cy="6" r="3"/><circle cx="7" cy="22" r="2.5"/></svg>`,
-      stage1: (c) => `BREWING ${c} SWEET SAKURA DOSSIERS...`,
-      stage2: (s) => `BLOSSOMING ${s} DREAMY PINK CHRONICLES...`,
-      stage3: "PINK SAKURA REALM ONLINE // 夢幻粉紅櫻花領域展開",
-    },
-    worldtree: {
-      badge: "🌳 SACRED YGGDRASIL // 世界樹領域",
-      kicker: "ROOT CONVERGENCE // AWAKENING YGGDRASIL CANOPY",
-      subtitle: "SACRED WORLD TREE & ANCIENT BOUGH ARCHIVE",
-      telemetryLeft: "MANA // 99.8% LEYLINE RESONANCE",
-      telemetryRight: "🔊 SFX: WIND CHIME & CELTIC HARP",
-      coreSvg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 28V12M16 12c-4-5-9-4-9-9 5 0 8 2 9 9zM16 12c4-5 9-4 9-9-5 0-8 2-9 9zM16 17c-3-3-7-2-7-6M16 17c3-3 7-2 7-6M11 28c2-2 3-3 5-3s3 1 5 3"/></svg>`,
-      stage1: (c) => `CHANNELLING ${c} SOUL LEAVES...`,
-      stage2: (s) => `WEAVING ${s} WORLD TREE CHRONICLES...`,
-      stage3: "YGGDRASIL ONLINE // 世界樹領域共鳴完成",
-    },
-    starry: {
-      badge: "🌌 ASTRAL FIRMAMENT // 璀璨星空領域",
-      kicker: "CELESTIAL ASTROLABE // ALIGNING STARLIGHT ORBITS",
-      subtitle: "ASTRAL NEBULA & CONSTELLATION CHRONICLE",
-      telemetryLeft: "ORBIT // EPOCH J2000.0 LOCKED",
-      telemetryRight: "🔊 SFX: METEOR SWEEP & CELESTE",
-      coreSvg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 2l3.2 9.6L29 15l-9.8 3.4L16 28l-3.2-9.6L3 15l9.8-3.4L16 2z"/><circle cx="16" cy="15" r="3"/></svg>`,
-      stage1: (c) => `MAPPING ${c} STELLAR CONSTELLATIONS...`,
-      stage2: (s) => `DECODING ${s} NEBULA CHRONICLES...`,
-      stage3: "ASTRAL REALM ONLINE // 星穹領域觀測完成",
-    },
-    dark: {
-      badge: "🌙 OBSIDIAN ECLIPSE // 永夜黑曜領域",
-      kicker: "SHADOW PROTOCOL // UNSEALING OBSIDIAN VAULT",
-      subtitle: "OBSIDIAN ECLIPSE & FORBIDDEN COVENANT ARCHIVE",
-      telemetryLeft: "UMBRA // ECLIPSE TOTALITY 100%",
-      telemetryRight: "🔊 SFX: ABYSSAL BASS & RUNE BELL",
-      coreSvg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4a11 11 0 1 0 7 19.5A9.5 9.5 0 0 1 21 4z"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>`,
-      stage1: (c) => `UNSEALING ${c} SHADOW DOSSIERS...`,
-      stage2: (s) => `DECRYPTING ${s} FORBIDDEN RECORDS...`,
-      stage3: "ECLIPSE REALM ONLINE // 永夜黑曜領域解封",
-    },
-    light: {
-      badge: "☀️ CELESTIAL DAWN // 聖潔白晝領域",
-      kicker: "SANCTUARY ILLUMINATION // OPENING GOLDEN CATHEDRAL",
-      subtitle: "CELESTIAL DAWN & RADIANT SANCTUARY ARCHIVE",
-      telemetryLeft: "LUMEN // RADIANCE HARMONIC IX",
-      telemetryRight: "🔊 SFX: CATHEDRAL BELL & GOLDEN HARP",
-      coreSvg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="5"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M25.2 6.8l-2.8 2.8M9.6 22.4l-2.8 2.8"/></svg>`,
-      stage1: (c) => `ILLUMINATING ${c} SANCTUARY RECORDS...`,
-      stage2: (s) => `INSCRIBING ${s} RADIANT CHRONICLES...`,
-      stage3: "SANCTUARY ONLINE // 聖潔白晝領域降臨",
-    },
+      stage3: "TACTICAL TERMINAL ONLINE // 戰雙黑紅戰術終端連線完成"
+    }
   };
 
   const INTRO_SLASH_SFX_SRC = "assets/intro_slash.mp3";
@@ -4216,6 +4275,55 @@
     return false;
   }
 
+  function playAncientDoorSlideSfx() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!bgmSystem.ctx) bgmSystem.ctx = new AudioCtx();
+      const ctx = bgmSystem.ctx;
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      const now = ctx.currentTime;
+
+      // Soft wooden sliding rail friction + warm pentatonic guzheng/chime resonance
+      const bufferSize = Math.floor(ctx.sampleRate * 0.9);
+      const noiseBuf = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.42));
+      }
+      const noiseSrc = ctx.createBufferSource();
+      noiseSrc.buffer = noiseBuf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(240, now);
+      filter.frequency.linearRampToValueAtTime(165, now + 0.85);
+      filter.Q.value = 3.2;
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.001, now);
+      nGain.gain.linearRampToValueAtTime(0.08, now + 0.08);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.88);
+      noiseSrc.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(ctx.destination);
+      noiseSrc.start(now);
+
+      // Gentle pentatonic harmonics (D4 - A4 - E5)
+      [293.66, 440.0, 659.25].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+        g.gain.setValueAtTime(0.0001, now + idx * 0.09);
+        g.gain.linearRampToValueAtTime(0.035 / (idx + 1), now + idx * 0.09 + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 1.15);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + idx * 0.09);
+        osc.stop(now + idx * 0.09 + 1.2);
+      });
+    } catch (e) {}
+  }
+
   let activeIntroCleanup = null;
 
   function runIntroSplash(options = {}) {
@@ -4231,6 +4339,12 @@
     const hexStreamEl = document.getElementById("introHexStream");
     const nodeChips = splash ? Array.from(splash.querySelectorAll("[data-intro-node]")) : [];
 
+    // Dedicated Ancient Sliding Door Plaque Elements
+    const ancBar = document.getElementById("ancientIntroBar");
+    const ancPctEl = document.getElementById("ancientIntroPct");
+    const ancStatusEl = document.getElementById("ancientIntroStatus");
+    const ancNodes = splash ? Array.from(splash.querySelectorAll("[data-ancient-node]")) : [];
+
     if (!splash) {
       document.body.classList.remove("is-loading");
       document.body.classList.add("is-loaded");
@@ -4242,29 +4356,46 @@
       activeIntroCleanup = null;
     }
 
-    const currentTheme = "pgr";
+    const currentTheme = getActiveStyleMode();
+    const isAncient = currentTheme === "ancient";
     const cfg = INTRO_THEME_CONFIGS.pgr;
     const ARC_CIRCUMFERENCE = 628.3;
 
-    splash.setAttribute("data-intro-theme", currentTheme);
-    if (badgeEl) badgeEl.textContent = "SYNC RATIO";
-    if (kickerEl) kickerEl.textContent = "M.I.N.D. BEACON // SYNCHRONIZING WORLD ARCHIVE";
-    if (subtitleEl) subtitleEl.innerHTML = "A R E L I T A &nbsp; // &nbsp; W O R L D &nbsp; A R C H I V E";
-    if (telemetryEl) {
-      telemetryEl.textContent = "SYS.SIGNAL // LINK 100% STABLE";
+    splash.setAttribute("data-intro-theme", isAncient ? "ancient" : "pgr");
+    if (!isAncient) {
+      if (badgeEl) badgeEl.textContent = "SYNC RATIO";
+      if (kickerEl) kickerEl.textContent = "M.I.N.D. BEACON // SYNCHRONIZING WORLD ARCHIVE";
+      if (subtitleEl) subtitleEl.innerHTML = "A R E L I T A &nbsp; // &nbsp; W O R L D &nbsp; A R C H I V E";
+      if (telemetryEl) {
+        telemetryEl.textContent = "SYS.SIGNAL // LINK 100% STABLE";
+      }
     }
 
     document.body.classList.add("intro-active");
-    splash.classList.remove("is-removed", "is-exiting", "is-unlocked", "is-ready");
+    splash.classList.remove(
+      "is-removed",
+      "is-exiting",
+      "is-unlocked",
+      "is-ready",
+      "is-charging",
+      "is-slash-1",
+      "is-slash-2",
+      "is-ancient-unlatching",
+      "is-ancient-sliding"
+    );
     if (bar) bar.style.transform = "scaleX(0)";
+    if (ancBar) ancBar.style.transform = "scaleX(0)";
     if (arcEl) arcEl.style.strokeDashoffset = String(ARC_CIRCUMFERENCE);
     if (pctEl) pctEl.innerHTML = `00<span class="pct-unit">%</span>`;
+    if (ancPctEl) ancPctEl.textContent = "卷帙展讀 00%";
     nodeChips.forEach((chip) => chip.classList.remove("is-locked"));
+    ancNodes.forEach((tag) => tag.classList.remove("is-locked"));
 
-    const stage1Text = cfg.stage1(characters.length);
-    const stage2Text = cfg.stage2(stories.length);
-    const stage3Text = "ACCESS GRANTED // 點擊任意處進入終端";
+    const stage1Text = isAncient ? `正在點亮臨川宮燈與展讀 ${characters.length} 卷人物譜...` : cfg.stage1(characters.length);
+    const stage2Text = isAncient ? `正在校勘五界輿圖與 ${stories.length} 章傳記卷軸...` : cfg.stage2(stories.length);
+    const stage3Text = isAncient ? "門扉已備 ・ 輕觸推開雕花拉門" : "ACCESS GRANTED // 點擊任意處進入終端";
     if (statusEl) statusEl.textContent = stage1Text;
+    if (ancStatusEl) ancStatusEl.textContent = stage1Text;
 
     slashSfxPlayed = false;
     let finished = false;
@@ -4296,25 +4427,60 @@
       primeBgmAudio();
 
       if (bar) bar.style.transform = "scaleX(1)";
+      if (ancBar) ancBar.style.transform = "scaleX(1)";
       if (arcEl) arcEl.style.strokeDashoffset = "0";
       if (pctEl) pctEl.innerHTML = `100<span class="pct-unit">%</span>`;
-      if (statusEl) statusEl.textContent = "DIMENSION CLEAVE // 空間裝甲斬裂中";
-      if (badgeEl) badgeEl.textContent = "BLADE LOCK";
-      if (hexStreamEl) hexStreamEl.textContent = "MEM.ADDR 0xFFFFFF // OVERDRIVE";
+      if (ancPctEl) ancPctEl.textContent = "卷帙展讀 100%";
       nodeChips.forEach((chip) => chip.classList.add("is-locked"));
+      ancNodes.forEach((tag) => tag.classList.add("is-locked"));
 
       splash.classList.remove("is-ready");
       splash.classList.add("is-unlocked");
       document.body.classList.remove("is-loading");
       document.body.classList.add("is-loaded");
 
-      // Beat 0 (0ms): Audio starts immediately ("Whoosh / Blade Charge-Up" 0.00s -> 0.44s)
-      // Visor core coils inward, calipers clamp & spin rapidly, glowing charge lines appear
+      if (isAncient) {
+        if (ancStatusEl) ancStatusEl.textContent = "雕花木門緩緩開啟 ・ 歡迎步入五界藏書閣";
+
+        // Start 望明月 music right as the wooden sliding doors unlatch & slide open!
+        splash.classList.add("is-ancient-unlatching", "is-exiting");
+        playAncientDoorSlideSfx();
+        autoStartBgmAfterIntro();
+
+        stageTimers.push(
+          setTimeout(() => {
+            splash.classList.add("is-ancient-sliding");
+          }, 180)
+        );
+
+        removeTimerId = setTimeout(() => {
+          splash.classList.add("is-removed");
+          splash.classList.remove("is-ancient-unlatching", "is-ancient-sliding");
+          document.body.classList.remove("intro-active");
+          autoStartBgmAfterIntro();
+          if (typeof window !== "undefined") {
+            const prewarmRoster = () => {
+              if (!state.renderedTabs.has("characters")) {
+                ensureTabRendered("characters");
+              }
+            };
+            if ("requestIdleCallback" in window) {
+              requestIdleCallback(prewarmRoster, { timeout: 1200 });
+            } else {
+              setTimeout(prewarmRoster, 200);
+            }
+          }
+        }, 1520);
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = "DIMENSION CLEAVE // 空間裝甲斬裂中";
+      if (badgeEl) badgeEl.textContent = "BLADE LOCK";
+      if (hexStreamEl) hexStreamEl.textContent = "MEM.ADDR 0xFFFFFF // OVERDRIVE";
+
       splash.classList.add("is-charging", "is-exiting");
       playLaserCrossSlashSfx();
 
-      // Beat 1 (430ms): First Heavy Blade Slash Peak in intro_slash.mp3!
-      // Primary horizontal/diagonal blade cuts across screen, screen shakes, seam cracks glowing red/cyan
       stageTimers.push(
         setTimeout(() => {
           splash.classList.add("is-slash-1");
@@ -4322,8 +4488,6 @@
         }, 430)
       );
 
-      // Beat 2 (660ms): Second Cross-Cleave & Armor Shattering Peak in intro_slash.mp3!
-      // Cross blade slices through, shockwave rings + 12 sparks burst, 4 armor gates violently slip & rocket apart!
       stageTimers.push(
         setTimeout(() => {
           splash.classList.add("is-slash-2");
@@ -4332,7 +4496,6 @@
         }, 660)
       );
 
-      // Beat 3 (1580ms): Tail metallic resonance finishes, remove splash & auto-start BGM
       removeTimerId = setTimeout(() => {
         splash.classList.add("is-removed");
         splash.classList.remove("is-charging", "is-slash-1", "is-slash-2");
@@ -4361,6 +4524,7 @@
       const pct = Math.max(0, Math.min(100, Math.round(eased * 100)));
 
       if (bar) bar.style.transform = `scaleX(${eased.toFixed(4)})`;
+      if (ancBar) ancBar.style.transform = `scaleX(${eased.toFixed(4)})`;
       if (arcEl) {
         const offset = ARC_CIRCUMFERENCE * (1 - eased);
         arcEl.style.strokeDashoffset = offset.toFixed(2);
@@ -4368,11 +4532,14 @@
 
       if (pct !== lastPct) {
         lastPct = pct;
+        const numStr = String(pct).padStart(2, "0");
         if (pctEl) {
-          const numStr = String(pct).padStart(2, "0");
           pctEl.innerHTML = `${numStr}<span class="pct-unit">%</span>`;
         }
-        if (hexStreamEl) {
+        if (ancPctEl) {
+          ancPctEl.textContent = `卷帙展讀 ${numStr}%`;
+        }
+        if (hexStreamEl && !isAncient) {
           const hexVal = Math.floor(eased * 0xffffff)
             .toString(16)
             .toUpperCase()
@@ -4380,11 +4547,17 @@
           hexStreamEl.textContent = `MEM.ADDR 0x${hexVal} // SYNCING`;
         }
 
-        // Progressive node chips confirmation (visual only)
+        // Progressive node chips confirmation
         nodeChips.forEach((chip, idx) => {
           const threshold = (idx + 1) * 22;
           if (pct >= threshold && !chip.classList.contains("is-locked")) {
             chip.classList.add("is-locked");
+          }
+        });
+        ancNodes.forEach((tag, idx) => {
+          const threshold = (idx + 1) * 22;
+          if (pct >= threshold && !tag.classList.contains("is-locked")) {
+            tag.classList.add("is-locked");
           }
         });
       }
@@ -4392,9 +4565,9 @@
       const currentStage = pct < 42 ? 1 : pct < 86 ? 2 : 3;
       if (currentStage !== lastStage) {
         lastStage = currentStage;
-        if (statusEl) {
-          statusEl.textContent = currentStage === 1 ? stage1Text : currentStage === 2 ? stage2Text : stage3Text;
-        }
+        const nextStageTxt = currentStage === 1 ? stage1Text : currentStage === 2 ? stage2Text : stage3Text;
+        if (statusEl) statusEl.textContent = nextStageTxt;
+        if (ancStatusEl) ancStatusEl.textContent = nextStageTxt;
       }
 
       if (rawProgress < 1) {
@@ -4402,23 +4575,26 @@
       } else {
         // Reached 100%
         if (bar) bar.style.transform = "scaleX(1)";
+        if (ancBar) ancBar.style.transform = "scaleX(1)";
         if (arcEl) arcEl.style.strokeDashoffset = "0";
         if (pctEl) pctEl.innerHTML = `100<span class="pct-unit">%</span>`;
+        if (ancPctEl) ancPctEl.textContent = "卷帙展讀 100%";
         nodeChips.forEach((chip) => chip.classList.add("is-locked"));
+        ancNodes.forEach((tag) => tag.classList.add("is-locked"));
 
-        // If audio is already unlocked by user interaction or browser autoplay allowance:
         if (userInteracted || isAudioUnlocked()) {
           finishIntro();
         } else {
-          // If browser is holding AudioContext suspended due to lack of prior user gesture:
-          // Hold at 100% and prompt user to click anywhere to engage terminal with full sound
           waitingForClickAt100 = true;
           splash.classList.add("is-ready");
-          if (statusEl) statusEl.textContent = "ACCESS GRANTED // 點擊任意處進入終端";
-          if (badgeEl) badgeEl.textContent = "LINK START";
-          if (hexStreamEl) hexStreamEl.textContent = "MEM.ADDR 0xFFFFFF // VERIFIED";
+          if (isAncient) {
+            if (ancStatusEl) ancStatusEl.textContent = "門扉已備 ・ 輕觸任意處推開雕花拉門";
+          } else {
+            if (statusEl) statusEl.textContent = "ACCESS GRANTED // 點擊任意處進入終端";
+            if (badgeEl) badgeEl.textContent = "LINK START";
+            if (hexStreamEl) hexStreamEl.textContent = "MEM.ADDR 0xFFFFFF // VERIFIED";
+          }
 
-          // Backup failsafe: after 6 seconds, transition anyway (zero zombie sounds scheduled)
           failsafeTimerId = setTimeout(() => {
             if (!finished) finishIntro();
           }, 6000);
@@ -4469,6 +4645,10 @@
     if (skipBtn) {
       skipBtn.addEventListener("click", onSkipClick);
     }
+    const ancSkipBtn = document.getElementById("ancientSkipBtn");
+    if (ancSkipBtn) {
+      ancSkipBtn.addEventListener("click", onSkipClick);
+    }
 
     rafId = requestAnimationFrame(tick);
 
@@ -4485,6 +4665,9 @@
       splash.removeEventListener("click", onSplashClick);
       if (skipBtn) {
         skipBtn.removeEventListener("click", onSkipClick);
+      }
+      if (ancSkipBtn) {
+        ancSkipBtn.removeEventListener("click", onSkipClick);
       }
     };
   }

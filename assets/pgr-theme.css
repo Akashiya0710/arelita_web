@@ -96,34 +96,7 @@ html[data-theme="pgr"] body {
   overflow-x: hidden;
 }
 
-html[data-theme="pgr"] .bg-graphic-layer,
-html[data-theme="pgr"] .bg-grid-overlay,
-html[data-theme="pgr"] .ocean-layer,
-html[data-theme="pgr"] .beach-layer,
-html[data-theme="pgr"] .pink-bubble-layer,
-html[data-theme="pgr"] .worldtree-layer,
-html[data-theme="pgr"] .starry-sky-layer {
-  display: none !important;
-}
-
-/* Hide legacy top navbar & boxy hero banner in PGR mode (keep dropdown menus functional) */
-html[data-theme="pgr"] .site-header {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 0 !important;
-  height: 0 !important;
-  padding: 0 !important;
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-  z-index: 9000 !important;
-}
-
-html[data-theme="pgr"] #bgmPopover:not(.hidden),
-html[data-theme="pgr"] #themeDropdownMenu:not(.hidden) {
+html[data-theme="pgr"] #bgmPopover:not(.hidden) {
   display: block !important;
   visibility: visible !important;
   opacity: 1 !important;
@@ -136,11 +109,6 @@ html[data-theme="pgr"] #themeDropdownMenu:not(.hidden) {
   border: 1px solid rgba(224, 26, 34, 0.78) !important;
   border-radius: 2px !important;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95), 0 0 24px rgba(224, 26, 34, 0.25) !important;
-}
-
-html[data-theme="pgr"] .portal-hero-strip,
-html[data-theme="pgr"] .home-purpose-section {
-  display: none !important;
 }
 
 /* Spacious Main Stage container that never collides with Left Rail or Top HUD Controls */

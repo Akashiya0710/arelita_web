@@ -213,7 +213,7 @@ function Parse-CharacterFile($fileItem, $charId) {
         }
     }
 
-    $charName = if ($expandedLines.Count -gt 0) { $expandedLines[0] } else { $baseName }
+    $charName = if ($expandedLines.Count -gt 0) { ($expandedLines[0] -replace '^["“”「」『』]+|["“”「」『』]+$', '').Trim() } else { $baseName }
     $imgPath = Find-CharacterImage $baseName $charName
 
     $identities = New-Object System.Collections.Generic.List[string]

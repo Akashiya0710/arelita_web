@@ -203,7 +203,8 @@
 
   function getPortraitUrl(imgPath) {
     if (!imgPath) return "";
-    return String(imgPath).replace(/^亞雷利塔角色立繪[\/\\]/, "assets/portraits/");
+    const mapped = String(imgPath).replace(/^亞雷利塔角色(形象|立繪)[\/\\]/, "assets/portraits/");
+    return mapped.includes("雷風") ? `${mapped}?v=20261129` : mapped;
   }
 
   function computePowerRank(rawPower) {
@@ -1393,8 +1394,16 @@
 
   // ==================== THEME CONTROLS ====================
   function applyTierlistTheme() {
+    const rawMode = localStorage.getItem("arelita_style_mode") || "ancient";
+    const styleMode = rawMode === "ancient" ? "ancient" : "tech";
     document.documentElement.setAttribute("data-theme", "pgr");
-    localStorage.setItem("arelita_theme", "pgr");
+    document.documentElement.setAttribute("data-style", styleMode);
+    if (styleMode === "tech") {
+      document.documentElement.setAttribute("data-pgr-palette", localStorage.getItem("arelita_pgr_palette") || "blue");
+    } else {
+      document.documentElement.removeAttribute("data-pgr-palette");
+      document.documentElement.setAttribute("data-ancient-palette", localStorage.getItem("arelita_ancient_palette") || "day");
+    }
   }
 
   function initThemeControl() {

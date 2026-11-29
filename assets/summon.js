@@ -438,7 +438,8 @@
   // Use cropped portrait images from assets/portraits/ so characters are large and centered!
   function getPortraitUrl(rawPath) {
     if (!rawPath) return "";
-    return String(rawPath).replace(/^亞雷利塔角色形象[\/\\]/, "assets/portraits/");
+    const mapped = String(rawPath).replace(/^亞雷利塔角色形象[\/\\]/, "assets/portraits/");
+    return mapped.includes("雷風") ? `${mapped}?v=20261129` : mapped;
   }
 
   // ==================== ALL-ATTRIBUTES HANDBOOK COLOR SYSTEM (156 ATTRIBUTES) ====================
@@ -10658,9 +10659,17 @@
 
   // ==================== HEADER & THEME ACTIONS ====================
   function applySummonTheme() {
+    const rawMode = localStorage.getItem("arelita_style_mode") || "ancient";
+    const styleMode = rawMode === "ancient" ? "ancient" : "tech";
     summonState.theme = "pgr";
     document.documentElement.setAttribute("data-theme", "pgr");
-    localStorage.setItem("arelita_theme", "pgr");
+    document.documentElement.setAttribute("data-style", styleMode);
+    if (styleMode === "tech") {
+      document.documentElement.setAttribute("data-pgr-palette", localStorage.getItem("arelita_pgr_palette") || "blue");
+    } else {
+      document.documentElement.removeAttribute("data-pgr-palette");
+      document.documentElement.setAttribute("data-ancient-palette", localStorage.getItem("arelita_ancient_palette") || "day");
+    }
   }
 
   function initSummonHeaderAndActions() {

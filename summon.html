@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="zh-Hant" data-theme="pgr">
+<html lang="zh-Hant" data-theme="pgr" data-style="ancient" data-ancient-palette="night">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -18,25 +18,26 @@
   <script>
     (function () {
       try {
-        localStorage.setItem("arelita_theme", "pgr");
+        const rawMode = localStorage.getItem("arelita_style_mode") || "ancient";
+        const styleMode = rawMode === "ancient" ? "ancient" : "tech";
         document.documentElement.setAttribute("data-theme", "pgr");
-        const pal = localStorage.getItem("arelita_pgr_palette") || "blue";
-        document.documentElement.setAttribute("data-pgr-palette", pal);
+        document.documentElement.setAttribute("data-style", styleMode);
+        if (styleMode === "tech") {
+          const pal = localStorage.getItem("arelita_pgr_palette") || "blue";
+          document.documentElement.setAttribute("data-pgr-palette", pal);
+        } else {
+          document.documentElement.removeAttribute("data-pgr-palette");
+        }
+        const ancPal = localStorage.getItem("arelita_ancient_palette") || "night";
+        document.documentElement.setAttribute("data-ancient-palette", ancPal);
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="assets/styles.css?v=20261115_pgr3" />
-  <link rel="stylesheet" href="assets/pgr-theme.css?v=20261128_rwd" />
+  <link rel="stylesheet" href="assets/styles.css?v=20261129_v5" />
+  <link rel="stylesheet" href="assets/pgr-theme.css?v=20261129_v5" />
+  <link rel="stylesheet" href="assets/ancient-theme.css?v=20261129_v5" />
 </head>
 <body class="compare-page-body summon-page-body">
-  <!-- Decorative Game-Portal Background Grid & Orbs -->
-  <div class="bg-grid-overlay" aria-hidden="true"></div>
-  <div class="bg-graphic-layer" aria-hidden="true">
-    <div class="bg-orb bg-orb-gold"></div>
-    <div class="bg-orb bg-orb-blue"></div>
-    <div class="bg-watermark-text">ARELITA // SUMMON</div>
-  </div>
-
   <!-- Sleek Single-Row Header -->
   <header class="site-header compare-site-header" id="summonHeader">
     <div class="header-inner">
@@ -416,7 +417,7 @@
   </main>
 
   <!-- Load Official Data & Summon Simulator Engine -->
-  <script src="assets/data.js?v=20261128"></script>
-  <script src="assets/summon.js?v=20261109_beelzebub"></script>
+  <script src="assets/data.js?v=20261129_v2"></script>
+  <script src="assets/summon.js?v=20261129_v2"></script>
 </body>
 </html>

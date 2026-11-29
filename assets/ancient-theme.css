@@ -1,0 +1,2349 @@
+/* ============================================================================
+   ARELITA CLASSICAL CHINESE ANCIENT STYLE — NIGHT EDITION (中華古風・夜晚版：月夜臨川)
+   Built 1:1 on top of the modern Tech base layout (html[data-theme="pgr"])
+   Switchable via html[data-style="ancient"][data-ancient-palette="night"]
+   Architecture ready for future Day Edition: html[data-style="ancient"][data-ancient-palette="day"]
+   60 FPS ZERO-LAG GUARANTEE:
+   - Zero backdrop-filter: blur()
+   - Zero background-attachment: fixed on body
+   - Zero filter: blur() or filter: drop-shadow() on animated/scenery elements
+   ============================================================================ */
+
+html:not([data-style="ancient"]) .ancient-only {
+  display: none !important;
+}
+
+/* ==================== 0. THEME TOKENS (NIGHT EDITION: 月夜臨川) ==================== */
+html[data-theme="pgr"][data-style="ancient"],
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="night"] {
+  --anc-bg-deep: #070d18;
+  --anc-panel-bg: rgba(10, 18, 32, 0.93);
+  --anc-panel-elevated: rgba(14, 25, 44, 0.95);
+  --anc-panel-card: rgba(11, 20, 36, 0.93);
+  --anc-panel-hover: rgba(18, 32, 56, 0.97);
+  --anc-gold: #e5b962;
+  --anc-gold-bright: #f7dc9c;
+  --anc-gold-soft: rgba(229, 185, 98, 0.16);
+  --anc-gold-border: rgba(229, 185, 98, 0.48);
+  --anc-cinnabar: #c9382b;
+  --anc-cinnabar-bright: #e04b3c;
+  --anc-cinnabar-soft: rgba(201, 56, 43, 0.22);
+  --anc-jade: #5cc8b8;
+  --anc-text-main: #f8f1e1;
+  --anc-text-sub: #cbbda2;
+  --anc-text-muted: #8d8476;
+  --anc-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+
+  /* Map base CSS variables seamlessly */
+  --bg-base: #070d18;
+  --bg-surface: rgba(10, 18, 32, 0.93);
+  --bg-elevated: #101d33;
+  --bg-card: rgba(11, 20, 36, 0.93);
+  --bg-card-hover: rgba(18, 32, 56, 0.97);
+  --bg-subtle: rgba(229, 185, 98, 0.05);
+  --bg-input: #081120;
+  --bg-glass: rgba(8, 15, 28, 0.96);
+  --bg-portrait: radial-gradient(circle at 50% 26%, rgba(229, 185, 98, 0.22), #070e1b 82%);
+
+  --border-subtle: rgba(229, 185, 98, 0.18);
+  --border-medium: rgba(229, 185, 98, 0.34);
+  --border-strong: rgba(229, 185, 98, 0.68);
+  --border-gold: rgba(229, 185, 98, 0.62);
+  --border-accent: rgba(201, 56, 43, 0.62);
+
+  --text-primary: #f8f1e1;
+  --text-secondary: #cbbda2;
+  --text-body: #e8dec8;
+  --text-muted: #8d8476;
+
+  --accent-gold: #e5b962;
+  --accent-gold-soft: rgba(229, 185, 98, 0.16);
+  --accent-blue: #5cc8b8;
+  --accent-blue-soft: rgba(92, 200, 184, 0.14);
+  --accent-crimson: #c9382b;
+  --accent-crimson-soft: rgba(201, 56, 43, 0.2);
+
+  --scrollbar-thumb: #2b3f5c;
+  --scrollbar-thumb-hover: #e5b962;
+}
+
+/* Strictly disable expensive GPU backdrop-filter readbacks in Ancient Mode */
+html[data-style="ancient"] *,
+html[data-style="ancient"] *::before,
+html[data-style="ancient"] *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Custom Scrollbars in Ancient Mode */
+html[data-style="ancient"],
+html[data-style="ancient"] body,
+html[data-style="ancient"] * {
+  scrollbar-color: #354c6e #070d18;
+}
+
+html[data-style="ancient"] ::-webkit-scrollbar-track {
+  background: #070d18;
+}
+
+html[data-style="ancient"] ::-webkit-scrollbar-thumb {
+  background: #2b3f5c;
+  border: 1px solid rgba(229, 185, 98, 0.35);
+}
+
+html[data-style="ancient"] ::-webkit-scrollbar-thumb:hover {
+  background: #e5b962;
+  box-shadow: none;
+}
+
+/* ==================== 1. ZERO-LAG FIXED ANCIENT NIGHT SCENERY STAGE ==================== */
+html[data-theme="pgr"][data-style="ancient"] body {
+  background-color: #070d18 !important;
+  background-image: none !important;
+  background-attachment: scroll !important;
+  color: var(--anc-text-main);
+}
+
+.ancient-night-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  transform: translate3d(0, 0, 0);
+}
+
+.ancient-bg-photo {
+  position: absolute;
+  inset: 0;
+  background-image: url("banners/ancient-night-scene.jpg?v=20261129_city");
+  background-size: cover;
+  background-position: center 48%;
+  background-repeat: no-repeat;
+  opacity: 0.94;
+}
+
+.ancient-vignette-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 58%, rgba(255, 168, 68, 0.14) 0%, rgba(10, 15, 26, 0.22) 56%, rgba(5, 9, 18, 0.54) 100%),
+    linear-gradient(180deg, rgba(6, 10, 20, 0.44) 0%, rgba(7, 12, 22, 0.1) 38%, rgba(6, 10, 18, 0.46) 100%);
+}
+
+/* Swaying Palace Lanterns (懸掛宮燈 — Positioned away from top-left brand/menu & top-right controls) */
+.ancient-hanging-lantern {
+  position: absolute;
+  top: 0;
+  transform-origin: 50% 0%;
+  will-change: transform;
+  animation: ancLanternSway 5.6s ease-in-out infinite alternate;
+}
+
+.ancient-hanging-lantern.lantern-l1 {
+  left: 236px;
+  top: 0;
+  width: 48px;
+  animation-duration: 5.4s;
+}
+
+.ancient-hanging-lantern.lantern-l2 {
+  left: 282px;
+  top: -4px;
+  width: 38px;
+  opacity: 0.88;
+  animation-duration: 6.4s;
+  animation-delay: -1.8s;
+}
+
+.ancient-hanging-lantern.lantern-r1 {
+  right: 16px;
+  top: 54px;
+  width: 48px;
+  animation-duration: 5.8s;
+  animation-delay: -2.4s;
+}
+
+@keyframes ancLanternSway {
+  0% { transform: rotate(-2.2deg); }
+  100% { transform: rotate(2.2deg); }
+}
+
+@media (max-width: 1280px) {
+  .ancient-hanging-lantern {
+    display: none;
+  }
+}
+
+/* Subpages Fixed Backdrop without background-attachment: fixed */
+html[data-theme="pgr"][data-style="ancient"] body.compare-page-body {
+  background-color: #070d18 !important;
+  background-image: none !important;
+  background-attachment: scroll !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] body.compare-page-body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(6, 11, 22, 0.56) 0%, rgba(7, 12, 22, 0.42) 50%, rgba(5, 10, 20, 0.72) 100%),
+    url("banners/ancient-night-scene.jpg?v=20261129_city");
+  background-size: cover;
+  background-position: center 48%;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ==================== 2. TOP BRAND, WATERMARK & TOP-RIGHT CONTROLS ==================== */
+html[data-theme="pgr"][data-style="ancient"] .pgr-bg-watermark {
+  font-family: var(--anc-serif) !important;
+  color: rgba(229, 185, 98, 0.032) !important;
+  letter-spacing: 0.14em !important;
+  top: auto !important;
+  left: auto !important;
+  right: 36px !important;
+  bottom: 42px !important;
+}
+
+@media (min-width: 1181px) {
+  html[data-theme="pgr"][data-style="ancient"] .pgr-top-brand {
+    top: 14px !important;
+    left: 24px !important;
+    background: rgba(8, 14, 26, 0.9) !important;
+    border: 1px solid rgba(229, 185, 98, 0.48) !important;
+    border-left: 3px solid var(--anc-gold) !important;
+    border-radius: 3px !important;
+    padding: 6px 14px 7px 12px !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.82) !important;
+  }
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-top-brand .pgr-tb-main {
+  font-family: var(--anc-serif) !important;
+  font-style: normal !important;
+  font-weight: 900 !important;
+  font-size: 1.42rem !important;
+  letter-spacing: 0.16em !important;
+  color: var(--anc-gold-bright) !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-top-brand:hover .pgr-tb-main {
+  color: #ffffff !important;
+  text-shadow: 0 0 18px rgba(229, 185, 98, 0.75) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-top-brand .pgr-tb-sub {
+  color: var(--anc-gold) !important;
+  padding-left: 2px !important;
+  letter-spacing: 0.18em !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-quick-search {
+  background: rgba(9, 17, 31, 0.95) !important;
+  border: 1px solid var(--anc-gold-border) !important;
+  border-radius: 3px !important;
+  clip-path: none !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-quick-search:focus-within {
+  border-color: var(--anc-gold-bright) !important;
+  box-shadow: 0 0 14px rgba(229, 185, 98, 0.38) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-qs-icon {
+  color: var(--anc-gold) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-quick-search input {
+  color: var(--anc-text-main) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-quick-search input::placeholder {
+  color: rgba(203, 189, 162, 0.56) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-hud-btn {
+  background: rgba(9, 17, 31, 0.95) !important;
+  border: 1px solid var(--anc-gold-border) !important;
+  border-radius: 3px !important;
+  clip-path: none !important;
+  color: var(--anc-gold-bright) !important;
+  letter-spacing: 0.1em !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-hud-btn:hover,
+html[data-theme="pgr"][data-style="ancient"] .pgr-hud-btn.active,
+html[data-theme="pgr"][data-style="ancient"] .pgr-hud-btn.playing {
+  background: linear-gradient(135deg, #b83024 0%, #8f1f16 100%) !important;
+  border-color: var(--anc-gold-bright) !important;
+  color: #fff8e6 !important;
+  box-shadow: 0 6px 18px rgba(184, 48, 36, 0.48) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-palette-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--anc-gold-bright) !important;
+  box-shadow: 0 0 8px rgba(247, 220, 156, 0.85) !important;
+  display: inline-block;
+}
+
+html[data-theme="pgr"][data-style="ancient"] #bgmPopover:not(.hidden) {
+  background: #0a1426 !important;
+  border: 1px solid var(--anc-gold) !important;
+  border-radius: 4px !important;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.92) !important;
+}
+
+/* ==================== 3. SECTION HEADER & LEFT VERTICAL NAVIGATION RAIL ==================== */
+html[data-theme="pgr"][data-style="ancient"] .pgr-section-header {
+  margin: 0 0 24px 0 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-sh-line-left,
+html[data-theme="pgr"][data-style="ancient"] .pgr-sh-line-right {
+  background: linear-gradient(90deg, transparent, rgba(229, 185, 98, 0.62), transparent) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-sh-line-left::after,
+html[data-theme="pgr"][data-style="ancient"] .pgr-sh-line-right::before {
+  background: var(--anc-gold) !important;
+  transform: rotate(45deg) !important;
+  width: 6px !important;
+  height: 6px !important;
+  top: -3px !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-sh-event-code {
+  color: var(--anc-gold-bright) !important;
+  font-family: var(--anc-serif) !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-sh-event-code::before,
+html[data-theme="pgr"][data-style="ancient"] .pgr-sh-event-code::after {
+  content: "❖" !important;
+  color: var(--anc-cinnabar-bright) !important;
+  font-size: 0.62rem;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-sh-title-block {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-sh-main-title {
+  font-family: var(--anc-serif) !important;
+  font-size: clamp(1.65rem, 2.5vw, 2.25rem) !important;
+  line-height: 1.34 !important;
+  margin: 0 !important;
+  padding-bottom: 2px !important;
+  color: var(--anc-gold-bright) !important;
+  letter-spacing: 0.14em !important;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.96) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-sh-sub-bar {
+  margin-top: 2px !important;
+  gap: 12px !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-sh-sub-bar::before,
+html[data-theme="pgr"][data-style="ancient"] .pgr-sh-sub-bar::after {
+  background: var(--anc-gold) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-sh-sub-text {
+  color: #fff6de !important;
+  background: linear-gradient(90deg, rgba(158, 34, 23, 0.94), rgba(201, 56, 43, 0.94), rgba(158, 34, 23, 0.94)) !important;
+  border: 1px solid rgba(247, 220, 156, 0.72) !important;
+  border-radius: 3px !important;
+  padding: 3px 14px !important;
+  line-height: 1.38 !important;
+  letter-spacing: 0.18em !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.72) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-sh-dots {
+  color: var(--anc-gold) !important;
+  margin-top: 0 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-sh-page-counter {
+  color: var(--anc-text-main) !important;
+  font-family: var(--anc-serif) !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-sh-page-counter strong {
+  color: var(--anc-gold-bright) !important;
+}
+
+/* Left Vertical Navigation Rail (Desktop Clean Backing Frame — Zero Obstruction) */
+@media (min-width: 1181px) {
+  html[data-theme="pgr"][data-style="ancient"] .pgr-left-rail {
+    top: 84px !important;
+    left: 24px !important;
+    bottom: 54px !important;
+    width: 158px !important;
+    background: linear-gradient(180deg, rgba(8, 14, 26, 0.9) 0%, rgba(7, 13, 24, 0.84) 100%) !important;
+    border: 1px solid rgba(229, 185, 98, 0.38) !important;
+    border-top: 2px solid var(--anc-gold) !important;
+    border-radius: 4px !important;
+    padding: 10px 10px 14px 12px !important;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.82) !important;
+  }
+
+  html[data-theme="pgr"][data-style="ancient"] .pgr-left-rail.is-collapsed {
+    bottom: auto !important;
+    width: auto !important;
+    padding: 6px 10px !important;
+  }
+
+  html[data-theme="pgr"][data-style="ancient"] .pgr-left-rail.is-collapsed .pgr-rail-toggle {
+    margin-bottom: 0 !important;
+  }
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-hamburger-lines i {
+  background: var(--anc-gold-bright) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-rail-toggle:hover .pgr-hamburger-lines i {
+  background: var(--anc-cinnabar-bright) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-rail-list {
+  border-left: 1px solid rgba(229, 185, 98, 0.42) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-rail-item {
+  color: rgba(248, 241, 225, 0.86) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-rail-item:hover {
+  color: var(--anc-gold-bright) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-rail-en {
+  font-family: var(--anc-serif) !important;
+  letter-spacing: 0.1em !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-rail-zh {
+  color: rgba(203, 189, 162, 0.72) !important;
+  font-family: var(--anc-serif) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-rail-item.active {
+  color: var(--anc-gold-bright) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-rail-item.active .pgr-rail-zh {
+  color: #ff9a8b !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-rail-item.active::before {
+  background: var(--anc-cinnabar-bright) !important;
+  box-shadow: 0 0 10px rgba(224, 75, 60, 0.75) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-rail-item.active::after {
+  background: linear-gradient(90deg, var(--anc-gold), transparent) !important;
+}
+
+/* Mobile & Tablet Top Bar + Horizontal Rail (<= 1180px) */
+@media (max-width: 1180px) {
+  html[data-theme="pgr"][data-style="ancient"] body::before {
+    background: #081120 !important;
+    border-bottom: 1px solid rgba(229, 185, 98, 0.35) !important;
+  }
+
+  html[data-theme="pgr"][data-style="ancient"] .pgr-left-rail {
+    background: #0a1528 !important;
+    border-bottom: 1px solid rgba(229, 185, 98, 0.38) !important;
+  }
+
+  html[data-theme="pgr"][data-style="ancient"] .pgr-rail-item {
+    background: rgba(14, 25, 44, 0.92) !important;
+    border: 1px solid rgba(229, 185, 98, 0.28) !important;
+    border-radius: 3px !important;
+  }
+
+  html[data-theme="pgr"][data-style="ancient"] .pgr-rail-item.active {
+    background: linear-gradient(90deg, rgba(201, 56, 43, 0.55) 0%, rgba(16, 29, 51, 0.96) 100%) !important;
+    border-color: var(--anc-gold-bright) !important;
+  }
+}
+
+/* ==================== 4. HOME PORTAL (#tab-home): REALMS BAR, 3-PANEL CAROUSEL & 6-PLAQUE DOCK ==================== */
+html[data-theme="pgr"][data-style="ancient"] .pgr-wt-realms {
+  background: linear-gradient(90deg, rgba(201, 56, 43, 0.24) 0%, rgba(10, 18, 32, 0.95) 36%) !important;
+  border: 1px solid var(--anc-gold-border) !important;
+  border-left: 3px solid var(--anc-gold) !important;
+  border-radius: 3px !important;
+  clip-path: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-wt-label {
+  color: var(--anc-gold-bright) !important;
+  font-family: var(--anc-serif) !important;
+  border-right-color: rgba(229, 185, 98, 0.25) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .wt-pulse-dot,
+html[data-theme="pgr"][data-style="ancient"] .brand-pulse-dot {
+  background: var(--anc-gold-bright) !important;
+  box-shadow: 0 0 10px rgba(229, 185, 98, 0.85) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-realm-chip {
+  background: rgba(12, 22, 38, 0.94) !important;
+  border: 1px solid rgba(229, 185, 98, 0.28) !important;
+  border-radius: 3px !important;
+  clip-path: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-realm-chip:hover {
+  border-color: var(--anc-gold-bright) !important;
+  background: rgba(201, 56, 43, 0.32) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Left & Right Flanking Preview Wings */
+html[data-theme="pgr"][data-style="ancient"] .pgr-sp-arrow {
+  background: rgba(12, 22, 38, 0.92) !important;
+  border-left-color: var(--anc-gold) !important;
+  color: var(--anc-gold-bright) !important;
+  font-family: var(--anc-serif) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-side-preview.next .pgr-sp-arrow {
+  border-right-color: var(--anc-gold) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-sp-chev {
+  color: var(--anc-cinnabar-bright) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-side-preview:hover .pgr-sp-arrow {
+  background: var(--anc-cinnabar) !important;
+  color: #fff8e6 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-sp-card {
+  border: 1px solid var(--anc-gold-border) !important;
+  border-radius: 4px !important;
+  clip-path: none !important;
+  background: #081120 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-side-preview:hover .pgr-sp-card {
+  border-color: var(--anc-gold-bright) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-sp-scanline {
+  display: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-sp-num {
+  color: var(--anc-gold-bright) !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-sp-sub {
+  color: #ff9a8b !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-sp-telemetry {
+  color: var(--anc-text-sub) !important;
+  border-top-color: rgba(229, 185, 98, 0.25) !important;
+}
+
+/* Central Showcase Frame */
+html[data-theme="pgr"][data-style="ancient"] .home-carousel-wrap {
+  border: 1.5px solid var(--anc-gold) !important;
+  border-radius: 4px !important;
+  box-shadow: 0 26px 68px rgba(0, 0, 0, 0.92), inset 0 0 0 1px rgba(229, 185, 98, 0.22) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-frame-corner {
+  width: 8px !important;
+  height: 8px !important;
+  background: var(--anc-gold-bright) !important;
+  transform: rotate(45deg);
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-frame-brand-tag {
+  font-family: var(--anc-serif) !important;
+  font-style: normal !important;
+  color: var(--anc-gold-bright) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-frame-ver-tag {
+  color: var(--anc-text-sub) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .carousel-overlay {
+  background: linear-gradient(180deg, rgba(7, 13, 24, 0.08) 0%, rgba(7, 13, 24, 0.46) 48%, rgba(6, 11, 22, 0.94) 100%) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .carousel-badge {
+  background: linear-gradient(90deg, #b83024, #962117) !important;
+  color: #fff6de !important;
+  border: 1px solid rgba(229, 185, 98, 0.65) !important;
+  border-radius: 2px !important;
+  font-family: var(--anc-serif) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .carousel-title {
+  font-family: var(--anc-serif) !important;
+  color: #fff8e8 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .lore-chip {
+  background: rgba(9, 17, 31, 0.92) !important;
+  border: 1px solid rgba(229, 185, 98, 0.45) !important;
+  border-left: 2.5px solid var(--anc-cinnabar-bright) !important;
+  color: var(--anc-gold-bright) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .carousel-cta-btn {
+  background: linear-gradient(135deg, #c9382b 0%, #962117 100%) !important;
+  border: 1px solid var(--anc-gold-bright) !important;
+  border-radius: 3px !important;
+  clip-path: none !important;
+  color: #fff8e8 !important;
+  font-family: var(--anc-serif) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .carousel-cta-btn.secondary {
+  background: rgba(10, 18, 32, 0.92) !important;
+  border: 1px solid var(--anc-gold-border) !important;
+  color: var(--anc-gold-bright) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .carousel-cta-btn:hover {
+  filter: brightness(1.1);
+}
+
+html[data-theme="pgr"][data-style="ancient"] .carousel-nav-btn {
+  background: rgba(9, 17, 31, 0.92) !important;
+  border: 1px solid var(--anc-gold-border) !important;
+  border-radius: 3px !important;
+  clip-path: none !important;
+  color: var(--anc-gold-bright) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .carousel-nav-btn:hover {
+  background: var(--anc-cinnabar) !important;
+  border-color: var(--anc-gold-bright) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .carousel-dot {
+  transform: rotate(45deg);
+  background: rgba(229, 185, 98, 0.45) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .carousel-dot.active {
+  background: var(--anc-gold-bright) !important;
+  box-shadow: 0 0 0 3px #070d18, 0 0 0 4px var(--anc-gold) !important;
+}
+
+/* Home Spaced Caption & 6-Button Dock */
+html[data-theme="pgr"][data-style="ancient"] .pgr-hc-long-line {
+  background: linear-gradient(90deg, transparent 0%, rgba(229, 185, 98, 0.72) 100%) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-hc-short-line {
+  background: linear-gradient(90deg, rgba(201, 56, 43, 0.85) 0%, transparent 100%) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-hc-diamond {
+  color: var(--anc-gold-bright) !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-hc-spaced-text {
+  font-family: var(--anc-serif) !important;
+  color: var(--anc-gold-bright) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-dock-btn,
+html[data-theme="pgr"][data-style="ancient"] .pgr-dock-btn:link,
+html[data-theme="pgr"][data-style="ancient"] .pgr-dock-btn:visited {
+  background: linear-gradient(155deg, rgba(12, 22, 39, 0.95) 0%, rgba(8, 15, 28, 0.98) 100%) !important;
+  border: 1px solid rgba(229, 185, 98, 0.34) !important;
+  border-top: 2px solid var(--anc-gold) !important;
+  border-radius: 4px !important;
+  clip-path: none !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.78) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-dock-btn:hover,
+html[data-theme="pgr"][data-style="ancient"] .pgr-dock-btn:active {
+  border-color: var(--anc-gold-bright) !important;
+  background: linear-gradient(145deg, rgba(201, 56, 43, 0.28) 0%, rgba(12, 22, 39, 0.98) 100%) !important;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.86) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-db-code {
+  color: var(--anc-gold) !important;
+  font-family: var(--anc-serif) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-db-dot {
+  background: var(--anc-cinnabar-bright) !important;
+  box-shadow: none !important;
+  transform: rotate(45deg);
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-db-title {
+  font-family: var(--anc-serif) !important;
+  color: var(--anc-text-main) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-db-sub {
+  color: var(--anc-text-sub) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-dock-btn:hover .pgr-db-watermark {
+  color: rgba(229, 185, 98, 0.16) !important;
+}
+
+/* ==================== 5. DATA TAB (#tab-characters): SPOTLIGHT, SIDEBAR & DOSSIERS ==================== */
+html[data-theme="pgr"][data-style="ancient"] .pgr-construct-stage {
+  background: linear-gradient(135deg, rgba(12, 22, 39, 0.95) 0%, rgba(8, 14, 26, 0.97) 100%) !important;
+  border: 1px solid var(--anc-gold-border) !important;
+  border-left: 4px solid var(--anc-gold) !important;
+  border-radius: 4px !important;
+  clip-path: none !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.84) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-cs-beam {
+  background: linear-gradient(90deg, transparent 0%, rgba(229, 185, 98, 0.22) 50%, transparent 100%) !important;
+  filter: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-cs-bg-name {
+  font-family: var(--anc-serif) !important;
+  color: rgba(229, 185, 98, 0.06) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-char-select-slash {
+  background: rgba(14, 25, 44, 0.95) !important;
+  border: 1px solid var(--anc-gold-border) !important;
+  border-radius: 3px !important;
+  clip-path: none !important;
+  color: var(--anc-gold-bright) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-char-select-slash:hover {
+  background: var(--anc-cinnabar) !important;
+  border-color: var(--anc-gold-bright) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-css-sub {
+  color: var(--anc-gold) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-cs-vert-bar {
+  background: linear-gradient(180deg, var(--anc-gold-bright), var(--anc-cinnabar)) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-cs-name {
+  font-family: var(--anc-serif) !important;
+  color: var(--anc-gold-bright) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-cs-omni-line {
+  background: var(--anc-gold) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-cs-omni-text,
+html[data-theme="pgr"][data-style="ancient"] .pgr-cs-emblem,
+html[data-theme="pgr"][data-style="ancient"] .pgr-cs-chevron {
+  color: var(--anc-gold) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-cs-spec-item {
+  background: rgba(15, 28, 49, 0.85) !important;
+  border-color: rgba(229, 185, 98, 0.25) !important;
+  border-radius: 2px;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-cs-btn {
+  border-radius: 3px !important;
+  clip-path: none !important;
+  font-family: var(--anc-serif) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-cs-btn.primary {
+  background: linear-gradient(135deg, #c9382b 0%, #962117 100%) !important;
+  border-color: var(--anc-gold-bright) !important;
+  color: #fff8e8 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-cs-btn.secondary {
+  background: rgba(10, 18, 32, 0.92) !important;
+  border-color: var(--anc-gold-border) !important;
+  color: var(--anc-gold-bright) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-cs-nav-btn {
+  background: rgba(14, 25, 44, 0.92) !important;
+  border-color: var(--anc-gold-border) !important;
+  color: var(--anc-gold-bright) !important;
+  border-radius: 2px;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-cs-nav-btn:hover {
+  background: var(--anc-cinnabar) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-cs-avatar-chip.active,
+html[data-theme="pgr"][data-style="ancient"] .pgr-cs-avatar-chip:hover {
+  border-color: var(--anc-gold-bright) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-cs-art-wrap img {
+  filter: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-cs-slanted-ribbon {
+  background: linear-gradient(90deg, #b83024, #8f1f16) !important;
+  border: 1px solid rgba(229, 185, 98, 0.65);
+  color: #fff8e8 !important;
+}
+
+/* Sidebars, Toolbars, Faction Banners & Character Cards across ALL Tabs */
+html[data-theme="pgr"][data-style="ancient"] .sidebar,
+html[data-theme="pgr"][data-style="ancient"] #factionSidebar,
+html[data-theme="pgr"][data-style="ancient"] .content-toolbar,
+html[data-theme="pgr"][data-style="ancient"] .pgr-data-toolbar,
+html[data-theme="pgr"][data-style="ancient"] .lore-document-card,
+html[data-theme="pgr"][data-style="ancient"] .story-reader-card,
+html[data-theme="pgr"][data-style="ancient"] .char-showcase-card,
+html[data-theme="pgr"][data-style="ancient"] .char-grid-card,
+html[data-theme="pgr"][data-style="ancient"] .gallery-card {
+  background: var(--anc-panel-card) !important;
+  border: 1px solid rgba(229, 185, 98, 0.28) !important;
+  border-radius: 4px !important;
+  clip-path: none !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] #factionSidebar,
+html[data-theme="pgr"][data-style="ancient"] .sidebar {
+  border-top: 2px solid var(--anc-gold) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .sidebar-header,
+html[data-theme="pgr"][data-style="ancient"] #factionSidebar .sidebar-header {
+  background: linear-gradient(90deg, rgba(201, 56, 43, 0.24) 0%, rgba(12, 22, 39, 0.96) 88%) !important;
+  border-bottom: 1px solid rgba(229, 185, 98, 0.32) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .sidebar-header h2,
+html[data-theme="pgr"][data-style="ancient"] .breadcrumb {
+  font-family: var(--anc-serif) !important;
+  color: var(--anc-gold-bright) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .toolbar-kicker,
+html[data-theme="pgr"][data-style="ancient"] .sidebar-kicker {
+  color: var(--anc-gold) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] #factionSidebar .filter-controls {
+  background: rgba(8, 15, 28, 0.94) !important;
+  border-bottom-color: rgba(229, 185, 98, 0.2) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] #factionSidebar .toggle-filter {
+  background: rgba(14, 25, 44, 0.9) !important;
+  border-color: rgba(229, 185, 98, 0.28) !important;
+  border-left: 3px solid var(--anc-gold) !important;
+  clip-path: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] #factionSidebar .select-row select {
+  background: #081120 !important;
+  border-color: rgba(229, 185, 98, 0.34) !important;
+  border-radius: 3px !important;
+  clip-path: none !important;
+  color: var(--anc-text-main) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .tree-item.active,
+html[data-theme="pgr"][data-style="ancient"] #factionSidebar .tree-item.active,
+html[data-theme="pgr"][data-style="ancient"] .lore-nav-item.active,
+html[data-theme="pgr"][data-style="ancient"] .story-nav-item.active {
+  background: linear-gradient(90deg, rgba(201, 56, 43, 0.36) 0%, rgba(229, 185, 98, 0.08) 100%) !important;
+  border: 1px solid rgba(229, 185, 98, 0.55) !important;
+  border-left: 3px solid var(--anc-gold-bright) !important;
+  color: var(--anc-gold-bright) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .tactical-tree-svg {
+  color: var(--anc-gold) !important;
+  filter: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-data-toolbar {
+  border-left: 4px solid var(--anc-gold) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-dt-corner {
+  border-color: var(--anc-gold) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-dt-pulse,
+html[data-theme="pgr"][data-style="ancient"] .dossier-live-dot,
+html[data-theme="pgr"][data-style="ancient"] .pgr-subpanel-header .subpanel-bar {
+  background: var(--anc-gold-bright) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-dt-stat {
+  background: rgba(8, 15, 28, 0.92) !important;
+  border-color: rgba(229, 185, 98, 0.28) !important;
+  border-top: 2px solid var(--anc-gold) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-dt-stat .stat-v {
+  color: var(--anc-gold-bright) !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .view-mode-btn {
+  clip-path: none !important;
+  border-radius: 2px !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .view-mode-btn.active {
+  background: var(--anc-cinnabar) !important;
+  border-color: var(--anc-gold-bright) !important;
+  color: #fff8e8 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .faction-group-banner {
+  background: linear-gradient(90deg, rgba(201, 56, 43, 0.28) 0%, rgba(12, 22, 39, 0.95) 50%, rgba(9, 17, 31, 0.98) 100%) !important;
+  border: 1px solid rgba(229, 185, 98, 0.36) !important;
+  border-left: 4px solid var(--anc-gold) !important;
+  border-radius: 4px !important;
+  clip-path: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .fgb-sector-chip,
+html[data-theme="pgr"][data-style="ancient"] .dossier-serial-chip {
+  background: var(--anc-cinnabar) !important;
+  border: 1px solid rgba(229, 185, 98, 0.65) !important;
+  color: #fff8e8 !important;
+  clip-path: none !important;
+  border-radius: 2px;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .char-showcase-card {
+  border-left: 4px solid var(--anc-gold) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .char-showcase-card::before {
+  background: linear-gradient(90deg, var(--anc-gold-bright) 0%, var(--anc-cinnabar) 60%, transparent 100%) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-card-bracket {
+  border-color: var(--anc-gold) !important;
+  filter: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .char-showcase-card:hover,
+html[data-theme="pgr"][data-style="ancient"] .char-grid-card:hover,
+html[data-theme="pgr"][data-style="ancient"] .gallery-card:hover {
+  border-color: var(--anc-gold-bright) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.85) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .char-header-row {
+  background: linear-gradient(90deg, rgba(201, 56, 43, 0.2) 0%, rgba(12, 22, 39, 0.72) 60%, transparent 100%) !important;
+  border-color: rgba(229, 185, 98, 0.24) !important;
+  border-left: 3px solid var(--anc-gold) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .char-name {
+  font-family: var(--anc-serif) !important;
+  color: var(--anc-gold-bright) !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.88) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .char-epithet {
+  background: rgba(201, 56, 43, 0.24) !important;
+  border: 1px solid rgba(229, 185, 98, 0.52) !important;
+  border-left: 3px solid var(--anc-gold) !important;
+  clip-path: none !important;
+  border-radius: 2px !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .char-epithet .ep-prefix,
+html[data-theme="pgr"][data-style="ancient"] .fac-path-sep,
+html[data-theme="pgr"][data-style="ancient"] .meta-label,
+html[data-theme="pgr"][data-style="ancient"] .trait-icon {
+  color: var(--anc-gold) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .badge-power {
+  background: linear-gradient(135deg, rgba(201, 56, 43, 0.42) 0%, rgba(14, 22, 38, 0.95) 100%) !important;
+  border: 1px solid var(--anc-gold) !important;
+  clip-path: none !important;
+  border-radius: 3px !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .badge-power .bp-kicker {
+  color: var(--anc-gold-bright) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .btn-compare-char {
+  background: rgba(12, 22, 39, 0.95) !important;
+  border: 1px solid rgba(229, 185, 98, 0.38) !important;
+  clip-path: none !important;
+  border-radius: 3px !important;
+  color: var(--anc-gold-bright) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .btn-compare-char:hover {
+  background: var(--anc-cinnabar) !important;
+  border-color: var(--anc-gold-bright) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .char-meta-grid {
+  background: rgba(8, 15, 28, 0.88) !important;
+  border-color: rgba(229, 185, 98, 0.2) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .meta-cell {
+  background: rgba(13, 24, 42, 0.92) !important;
+  border-color: rgba(229, 185, 98, 0.18) !important;
+  border-top: 2px solid rgba(229, 185, 98, 0.62) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .trait-item {
+  background: rgba(12, 22, 39, 0.94) !important;
+  border-color: rgba(229, 185, 98, 0.2) !important;
+  border-left: 3px solid var(--anc-gold) !important;
+  clip-path: none !important;
+}
+
+/* ==================== 6. ILLUSTRATION BENTO (#tab-gallery), #OTHERS & BOTTOM HUD ==================== */
+html[data-theme="pgr"][data-style="ancient"] .pgr-wp-card {
+  background: #0a1426 !important;
+  border: 1px solid rgba(229, 185, 98, 0.38) !important;
+  border-radius: 4px !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-wp-card:hover {
+  border-color: var(--anc-gold-bright) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-wp-reticle {
+  border-color: var(--anc-gold) !important;
+  filter: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-wp-scanline {
+  display: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-wp-card-name {
+  font-family: var(--anc-serif) !important;
+  color: var(--anc-gold-bright) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-wp-card-sub {
+  color: #ff9a8b !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-wp-controls-bar {
+  background: rgba(10, 18, 32, 0.94) !important;
+  border: 1px solid rgba(229, 185, 98, 0.32) !important;
+  border-radius: 4px;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-wp-ctrl-btn,
+html[data-theme="pgr"][data-style="ancient"] .pgr-wp-more-badge {
+  background: linear-gradient(135deg, #c9382b 0%, #962117 100%) !important;
+  border: 1px solid var(--anc-gold-bright) !important;
+  border-radius: 3px !important;
+  clip-path: none !important;
+  color: #fff8e8 !important;
+  box-shadow: none !important;
+  font-family: var(--anc-serif) !important;
+}
+
+/* #OTHERS 4-Column Vertical Split */
+html[data-theme="pgr"][data-style="ancient"] .pgr-others-stage {
+  border: 1px solid var(--anc-gold-border) !important;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-other-col {
+  background: rgba(9, 16, 30, 0.92) !important;
+  border-right-color: rgba(229, 185, 98, 0.28) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-oc-hazard {
+  background: radial-gradient(circle at 50% 30%, rgba(229, 185, 98, 0.08), transparent 70%) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-oc-title {
+  font-family: var(--anc-serif) !important;
+  color: var(--anc-gold-bright) !important;
+}
+
+/* Bottom HUD Bar */
+html[data-theme="pgr"][data-style="ancient"] .pgr-bottom-hud {
+  background: linear-gradient(180deg, rgba(7, 13, 24, 0.78) 0%, rgba(6, 11, 20, 0.98) 100%) !important;
+  border-top: 1px solid rgba(229, 185, 98, 0.32) !important;
+  color: var(--anc-text-sub) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-bh-brand,
+html[data-theme="pgr"][data-style="ancient"] .pgr-bh-caution-text,
+html[data-theme="pgr"][data-style="ancient"] .pgr-bh-arrows {
+  color: var(--anc-gold-bright) !important;
+  font-family: var(--anc-serif) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .pgr-bh-line {
+  background: rgba(229, 185, 98, 0.28) !important;
+}
+
+/* Subpages Header (compare.html, tierlist.html, summon.html, relations.html) */
+html[data-theme="pgr"][data-style="ancient"] .compare-site-header {
+  background: #081120 !important;
+  border-bottom: 1px solid var(--anc-gold-border) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .compare-site-header::after {
+  background: linear-gradient(90deg, var(--anc-gold), var(--anc-cinnabar), transparent) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .compare-site-header .brand-emblem {
+  background: rgba(201, 56, 43, 0.25) !important;
+  border: 1px solid var(--anc-gold) !important;
+  clip-path: none !important;
+  border-radius: 3px !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .compare-site-header .brand-sub-en {
+  color: var(--anc-gold) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .compare-action-btn {
+  background: rgba(12, 22, 39, 0.94) !important;
+  border: 1px solid rgba(229, 185, 98, 0.34) !important;
+  border-radius: 3px !important;
+  clip-path: none !important;
+  color: var(--anc-text-main) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"] .compare-action-btn:hover,
+html[data-theme="pgr"][data-style="ancient"] .compare-action-btn.is-active {
+  background: var(--anc-cinnabar) !important;
+  border-color: var(--anc-gold-bright) !important;
+  color: #fff8e8 !important;
+}
+
+/* ==================== 7. PURE CLASSICAL CHINESE WOODEN LATTICE SLIDING DOORS LOGIN (純粹中式雕花拉門) ==================== */
+.intro-splash[data-intro-theme="ancient"],
+.intro-splash[data-intro-theme="ancient"].is-exiting {
+  background: transparent !important;
+  color: var(--anc-text-main) !important;
+}
+
+/* Completely Hide ALL Sci-Fi Cyber Blast Gates, Slashes, Telemetry Bars, Radar & Visor HUD in Ancient Mode */
+.intro-splash[data-intro-theme="ancient"] .cyber-gate-panel,
+.intro-splash[data-intro-theme="ancient"] .cyber-laser-slash,
+.intro-splash[data-intro-theme="ancient"] .cyber-slash-afterglow,
+.intro-splash[data-intro-theme="ancient"] .cyber-impact-ring,
+.intro-splash[data-intro-theme="ancient"] .cyber-slash-sparks,
+.intro-splash[data-intro-theme="ancient"] .cyber-unlock-flash,
+.intro-splash[data-intro-theme="ancient"] .cyber-hud-backdrop,
+.intro-splash[data-intro-theme="ancient"] .cyber-visor-core {
+  display: none !important;
+}
+
+.ancient-doors-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  pointer-events: auto;
+  overflow: hidden;
+  contain: strict;
+}
+
+/* Top Carved Wooden Eave Lintel & Bottom Stone Threshold (門楣雕樑與青石門檻) */
+.ancient-door-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 36px;
+  z-index: 8;
+  background: linear-gradient(180deg, #24100a 0%, #160905 100%);
+  border-top: 1.5px solid rgba(229, 185, 98, 0.62);
+  border-bottom: 1.5px solid rgba(229, 185, 98, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px;
+  transition: opacity 0.42s ease;
+}
+.ancient-door-beam.beam-top { top: 0; }
+.ancient-door-beam.beam-bottom { bottom: 0; }
+
+.ancient-beam-ornament {
+  font-family: var(--anc-serif);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--anc-gold-bright);
+  opacity: 0.88;
+}
+
+.ancient-skip-btn {
+  position: absolute;
+  right: 22px;
+  top: 5px;
+  height: 24px;
+  padding: 0 12px;
+  background: linear-gradient(135deg, #b83024 0%, #871c13 100%);
+  border: 1px solid var(--anc-gold-bright);
+  border-radius: 2px;
+  color: #fff8e8;
+  font-family: var(--anc-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: filter 0.2s ease;
+}
+
+.ancient-skip-btn:hover {
+  filter: brightness(1.15);
+}
+
+/* Center Seam Warm Golden Light when Unlatching */
+.ancient-door-seam-glow {
+  position: absolute;
+  top: 36px;
+  bottom: 36px;
+  left: 50%;
+  width: 4px;
+  margin-left: -2px;
+  z-index: 6;
+  background: linear-gradient(180deg, transparent 5%, #ffe6a3 28%, #fff8de 50%, #ffe6a3 72%, transparent 95%);
+  opacity: 0.35;
+  transition: opacity 0.25s ease, transform 0.35s ease;
+}
+
+.intro-splash.is-ancient-unlatching .ancient-door-seam-glow {
+  opacity: 1;
+  transform: scaleX(3.8);
+}
+
+.intro-splash.is-ancient-sliding .ancient-door-seam-glow,
+.intro-splash.is-ancient-sliding .ancient-door-beam {
+  opacity: 0;
+}
+
+/* Left & Right Carved Rosewood Lattice Sliding Doors (左右對開紫檀雕花隔扇拉門 — 純 GPU translate3d) */
+.ancient-sliding-door {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(180deg, #1d0c08 0%, #2a120c 50%, #180906 100%);
+  border-top: 36px solid transparent;
+  border-bottom: 36px solid transparent;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px clamp(18px, 3vw, 44px);
+  box-sizing: border-box;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  transition: transform 1.18s cubic-bezier(0.68, 0, 0.22, 1);
+}
+
+.ancient-sliding-door.door-left {
+  border-right: 3px solid #d4a24c;
+  box-shadow: inset -16px 0 32px rgba(0, 0, 0, 0.76);
+}
+
+.ancient-sliding-door.door-right {
+  border-left: 3px solid #d4a24c;
+  box-shadow: inset 16px 0 32px rgba(0, 0, 0, 0.76);
+}
+
+/* Unlatch slight 10px nudge -> Smooth horizontal slide open */
+.intro-splash.is-ancient-unlatching .ancient-sliding-door.door-left {
+  transform: translate3d(-10px, 0, 0);
+  transition-duration: 0.18s;
+}
+.intro-splash.is-ancient-unlatching .ancient-sliding-door.door-right {
+  transform: translate3d(10px, 0, 0);
+  transition-duration: 0.18s;
+}
+
+.intro-splash.is-ancient-sliding .ancient-sliding-door.door-left {
+  transform: translate3d(-104%, 0, 0);
+  transition-duration: 1.15s;
+}
+.intro-splash.is-ancient-sliding .ancient-sliding-door.door-right {
+  transform: translate3d(104%, 0, 0);
+  transition-duration: 1.15s;
+}
+
+/* Door Hanging Palace Lanterns */
+.door-flank-lantern {
+  position: absolute;
+  top: 14px;
+  width: 62px;
+  height: auto;
+  z-index: 5;
+  transform-origin: 50% 0%;
+  animation: ancLanternSway 5.5s ease-in-out infinite alternate;
+}
+.door-left .door-flank-lantern { left: 22px; }
+.door-right .door-flank-lantern { right: 22px; animation-delay: -2.2s; }
+
+/* Door Top Carved Transom & Bottom Skirt Panels */
+.door-transom-panel,
+.door-skirt-panel {
+  height: 48px;
+  border: 1.5px solid rgba(212, 162, 76, 0.72);
+  background:
+    repeating-linear-gradient(90deg, rgba(212, 162, 76, 0.1) 0px, rgba(212, 162, 76, 0.1) 2px, transparent 2px, transparent 28px),
+    linear-gradient(180deg, #24100a 0%, #160906 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  color: var(--anc-gold-bright);
+  font-family: var(--anc-serif);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+}
+
+.door-skirt-panel {
+  justify-content: center;
+}
+
+.door-fret-corner {
+  color: rgba(229, 185, 98, 0.58);
+  font-size: 0.78rem;
+}
+
+/* Warm Backlit Rice-Paper Lattice Window (宣紙步步錦窗櫺與山水樓閣剪影) */
+.door-shoji-window {
+  position: relative;
+  flex: 1;
+  margin: 12px 0;
+  border: 2px solid #c9963e;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 230, 168, 0.52) 0%, rgba(224, 156, 76, 0.32) 52%, rgba(74, 33, 18, 0.68) 100%);
+  box-shadow: inset 0 0 36px rgba(24, 10, 6, 0.75);
+  overflow: hidden;
+}
+
+.door-paper-silhouette {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Split Chinese Brass Ring Knockers at Lower Center Seam (雙合鋪首銜環銅扣 — 位於匾額下方不擋字) */
+.door-brass-knocker {
+  position: absolute;
+  bottom: 92px;
+  width: 34px;
+  height: 68px;
+  background: linear-gradient(180deg, #f7d98c 0%, #c48e32 52%, #8c5d14 100%);
+  border: 1.5px solid #fff2c2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 7;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.8);
+}
+
+.door-brass-knocker.knocker-left {
+  right: 0;
+  border-radius: 34px 0 0 34px;
+  border-right: 1px solid #3a1c08;
+}
+
+.door-brass-knocker.knocker-right {
+  left: 0;
+  border-radius: 0 34px 34px 0;
+  border-left: 1px solid #3a1c08;
+}
+
+.knocker-ring {
+  width: 18px;
+  height: 22px;
+  border: 3px solid #2b1206;
+  border-radius: 50%;
+}
+
+/* Center Classical Chinese Royal Plaque & Scroll Progress (中央藏書閣匾額與朱砂方印) */
+.ancient-center-plaque {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  pointer-events: none;
+  transition: opacity 0.32s ease, transform 0.36s ease;
+}
+
+.intro-splash.is-ancient-unlatching .ancient-center-plaque,
+.intro-splash.is-ancient-sliding .ancient-center-plaque {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+.ancient-plaque-card {
+  position: relative;
+  width: min(560px, 92vw);
+  padding: 28px 34px 24px;
+  background: linear-gradient(180deg, rgba(16, 10, 10, 0.96) 0%, rgba(11, 16, 28, 0.97) 100%);
+  border: 2px solid var(--anc-gold);
+  border-radius: 4px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.92), inset 0 0 0 4px rgba(229, 185, 98, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.plaque-corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-color: var(--anc-gold-bright);
+  pointer-events: none;
+}
+.plaque-corner.pc-tl { top: 8px; left: 8px; border-top: 2px solid var(--anc-gold-bright); border-left: 2px solid var(--anc-gold-bright); }
+.plaque-corner.pc-tr { top: 8px; right: 8px; border-top: 2px solid var(--anc-gold-bright); border-right: 2px solid var(--anc-gold-bright); }
+.plaque-corner.pc-bl { bottom: 8px; left: 8px; border-bottom: 2px solid var(--anc-gold-bright); border-left: 2px solid var(--anc-gold-bright); }
+.plaque-corner.pc-br { bottom: 8px; right: 8px; border-bottom: 2px solid var(--anc-gold-bright); border-right: 2px solid var(--anc-gold-bright); }
+
+/* Traditional Cinnabar Square Seal Stamp (朱砂方印：「五界藏書」) */
+.ancient-cinnabar-seal {
+  width: 52px;
+  height: 52px;
+  background: linear-gradient(135deg, #c9382b 0%, #8f1d14 100%);
+  border: 2px solid #f7dc9c;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2px rgba(143, 29, 20, 0.9), 0 6px 18px rgba(0, 0, 0, 0.75);
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  align-items: center;
+  justify-items: center;
+  padding: 4px;
+  margin-bottom: 12px;
+  font-family: var(--anc-serif);
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  color: #fff6e0;
+  line-height: 1.05;
+}
+
+.ancient-plaque-kicker {
+  font-family: var(--anc-serif);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  color: var(--anc-gold);
+  margin-bottom: 6px;
+}
+
+.ancient-plaque-title {
+  font-family: var(--anc-serif);
+  font-size: clamp(2.2rem, 4.2vw, 3.1rem);
+  font-weight: 900;
+  letter-spacing: 0.34em;
+  padding-left: 0.34em;
+  color: #fff8e8;
+  margin: 0 0 8px 0;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.92);
+}
+
+.ancient-plaque-sub {
+  font-family: var(--anc-serif);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--anc-text-sub);
+  margin-bottom: 18px;
+}
+
+/* Classical Scroll Progress Track */
+.ancient-scroll-progress {
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+.ancient-sp-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(229, 185, 98, 0.45);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.ancient-sp-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #b83024 0%, #e5b962 60%, #fff2c2 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.ancient-sp-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--anc-serif);
+  font-size: 0.75rem;
+  color: var(--anc-text-sub);
+}
+
+.ancient-sp-pct {
+  color: var(--anc-gold-bright);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+/* Four Classical Archive Scroll Tags */
+.ancient-scroll-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.ancient-scroll-tag {
+  padding: 4px 10px;
+  background: rgba(20, 14, 12, 0.88);
+  border: 1px solid rgba(229, 185, 98, 0.32);
+  border-radius: 2px;
+  font-family: var(--anc-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(203, 189, 162, 0.68);
+  transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease;
+}
+
+.ancient-scroll-tag.is-locked {
+  border-color: var(--anc-gold-bright);
+  color: var(--anc-gold-bright);
+  background: rgba(201, 56, 43, 0.24);
+}
+
+.ancient-open-prompt {
+  width: 100%;
+  padding: 8px 14px;
+  background: linear-gradient(90deg, rgba(168, 40, 29, 0.92), rgba(124, 26, 18, 0.92));
+  border: 1px solid var(--anc-gold-bright);
+  border-radius: 3px;
+  color: #fff8e8;
+  font-family: var(--anc-serif);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* ============================================================================
+   8. CLASSICAL CHINESE ANCIENT STYLE — DAY EDITION (中華古風・白晝版：晴晝長安)
+   Activated via html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"]
+   Warm Xuan-Paper Ivory (#fbf6ea), Pine-Soot Ink (#1e140c), Cinnabar (#b82d20) & Bronze-Gold (#9e6b18)
+   ============================================================================ */
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] {
+  --anc-bg-deep: #efe3cc;
+  --anc-panel-bg: rgba(252, 247, 236, 0.94);
+  --anc-panel-elevated: rgba(245, 235, 214, 0.96);
+  --anc-panel-card: rgba(252, 247, 236, 0.94);
+  --anc-panel-hover: rgba(255, 251, 243, 0.98);
+  --anc-gold: #9e6b18;
+  --anc-gold-bright: #7a4b06;
+  --anc-gold-soft: rgba(176, 124, 42, 0.14);
+  --anc-gold-border: rgba(176, 124, 42, 0.56);
+  --anc-cinnabar: #b82d20;
+  --anc-cinnabar-bright: #cf382a;
+  --anc-cinnabar-soft: rgba(184, 45, 32, 0.14);
+  --anc-jade: #1e7a6d;
+  --anc-text-main: #1e140c;
+  --anc-text-sub: #543f2e;
+  --anc-text-muted: #7c6551;
+
+  --bg-base: #efe3cc;
+  --bg-surface: rgba(252, 247, 236, 0.94);
+  --bg-elevated: #f3e7cf;
+  --bg-card: rgba(252, 247, 236, 0.94);
+  --bg-card-hover: #fffcf5;
+  --bg-subtle: rgba(176, 124, 42, 0.08);
+  --bg-input: #f7efe0;
+  --bg-glass: rgba(252, 247, 236, 0.96);
+  --bg-portrait: radial-gradient(circle at 50% 26%, rgba(218, 174, 94, 0.34), #e8d8ba 85%);
+
+  --border-subtle: rgba(176, 124, 42, 0.26);
+  --border-medium: rgba(176, 124, 42, 0.45);
+  --border-strong: rgba(184, 45, 32, 0.72);
+  --border-gold: rgba(176, 124, 42, 0.62);
+  --border-accent: rgba(184, 45, 32, 0.62);
+
+  --text-primary: #1e140c;
+  --text-secondary: #543f2e;
+  --text-body: #2c1e14;
+  --text-muted: #7c6551;
+
+  --accent-gold: #9e6b18;
+  --accent-gold-soft: rgba(176, 124, 42, 0.14);
+  --accent-blue: #1e7a6d;
+  --accent-blue-soft: rgba(30, 122, 109, 0.12);
+  --accent-crimson: #b82d20;
+  --accent-crimson-soft: rgba(184, 45, 32, 0.15);
+
+  --scrollbar-thumb: #c4a472;
+  --scrollbar-thumb-hover: #b82d20;
+}
+
+html[data-style="ancient"][data-ancient-palette="day"],
+html[data-style="ancient"][data-ancient-palette="day"] body,
+html[data-style="ancient"][data-ancient-palette="day"] * {
+  scrollbar-color: #c4a472 #efe3cc;
+}
+
+html[data-style="ancient"][data-ancient-palette="day"] ::-webkit-scrollbar-track {
+  background: #efe3cc;
+}
+
+html[data-style="ancient"][data-ancient-palette="day"] ::-webkit-scrollbar-thumb {
+  background: #c4a472;
+  border: 1px solid rgba(176, 124, 42, 0.45);
+}
+
+html[data-style="ancient"][data-ancient-palette="day"] ::-webkit-scrollbar-thumb:hover {
+  background: #b82d20;
+}
+
+/* 8.1 Daylight Ancient Imperial City Backdrop Stage */
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] body {
+  background-color: #efe3cc !important;
+  color: #1e140c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .ancient-bg-photo {
+  background-image: url("banners/ancient-day-scene.jpg?v=20261129_day") !important;
+  background-position: center 48% !important;
+  opacity: 0.96 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .ancient-vignette-overlay {
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(255, 250, 238, 0.08) 0%, rgba(246, 233, 204, 0.24) 64%, rgba(232, 213, 176, 0.44) 100%),
+    linear-gradient(180deg, rgba(252, 245, 228, 0.28) 0%, rgba(252, 245, 228, 0.06) 40%, rgba(238, 222, 190, 0.36) 100%) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] body.compare-page-body {
+  background-color: #efe3cc !important;
+  color: #1e140c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] body.compare-page-body::after {
+  background-image:
+    linear-gradient(180deg, rgba(252, 246, 232, 0.42) 0%, rgba(248, 238, 216, 0.32) 50%, rgba(242, 228, 198, 0.56) 100%),
+    url("banners/ancient-day-scene.jpg?v=20261129_day") !important;
+}
+
+/* 8.2 Top Brand, Top-Right Controls, Section Header & Left Vertical Rail in Daylight Mode */
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-bg-watermark {
+  color: rgba(142, 88, 18, 0.055) !important;
+}
+
+@media (min-width: 1181px) {
+  html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-top-brand {
+    background: rgba(252, 247, 236, 0.95) !important;
+    border: 1px solid rgba(176, 124, 42, 0.62) !important;
+    border-left: 3.5px solid #b82d20 !important;
+    box-shadow: 0 8px 22px rgba(62, 40, 18, 0.22) !important;
+  }
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-top-brand .pgr-tb-main {
+  color: #8f1d14 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-top-brand:hover .pgr-tb-main {
+  color: #b82d20 !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-top-brand .pgr-tb-sub {
+  color: #7a4b06 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-quick-search,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-hud-btn {
+  background: rgba(252, 247, 236, 0.95) !important;
+  border: 1px solid rgba(176, 124, 42, 0.65) !important;
+  color: #24160c !important;
+  box-shadow: 0 6px 18px rgba(62, 40, 18, 0.18) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-qs-icon {
+  color: #b82d20 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-quick-search input {
+  color: #1e140c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-quick-search input::placeholder {
+  color: rgba(84, 63, 46, 0.62) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-hud-btn:hover,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-hud-btn.active,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-hud-btn.playing {
+  background: linear-gradient(135deg, #c9382b 0%, #9e2216 100%) !important;
+  border-color: #8f1d14 !important;
+  color: #fff8e8 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-palette-dot {
+  background: #e07a16 !important;
+  box-shadow: 0 0 8px rgba(224, 122, 22, 0.75) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] #bgmPopover:not(.hidden) {
+  background: #fbf5e8 !important;
+  border: 1.5px solid #b8862d !important;
+  color: #1e140c !important;
+  box-shadow: 0 18px 46px rgba(62, 40, 18, 0.32) !important;
+}
+
+/* Section Header Banner over Daylight Sky */
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-section-header {
+  background: linear-gradient(90deg, rgba(252, 247, 236, 0.74) 0%, rgba(252, 247, 236, 0.94) 50%, rgba(252, 247, 236, 0.74) 100%) !important;
+  border-top: 1px solid rgba(176, 124, 42, 0.55) !important;
+  border-bottom: 1px solid rgba(176, 124, 42, 0.55) !important;
+  border-radius: 4px !important;
+  padding: 8px 18px !important;
+  box-shadow: 0 8px 22px rgba(62, 40, 18, 0.16) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-sh-line-left,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-sh-line-right {
+  background: linear-gradient(90deg, transparent, rgba(168, 108, 24, 0.65), transparent) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-sh-event-code {
+  color: #8f1d14 !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-sh-main-title {
+  color: #22130a !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-sh-page-counter {
+  color: #4a3525 !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-sh-page-counter strong {
+  color: #b82d20 !important;
+}
+
+/* Left Vertical Navigation Rail in Daylight Mode */
+@media (min-width: 1181px) {
+  html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-left-rail {
+    background: linear-gradient(180deg, rgba(252, 247, 236, 0.95) 0%, rgba(244, 233, 210, 0.93) 100%) !important;
+    border: 1px solid rgba(176, 124, 42, 0.58) !important;
+    border-top: 2.5px solid #b82d20 !important;
+    box-shadow: 0 12px 28px rgba(62, 40, 18, 0.22) !important;
+  }
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-hamburger-lines i {
+  background: #8f1d14 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-rail-list {
+  border-left: 1px solid rgba(176, 124, 42, 0.48) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-rail-item {
+  color: #3d2a1b !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-rail-item:hover {
+  color: #b82d20 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-rail-zh {
+  color: #6e5540 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-rail-item.active {
+  color: #8f1d14 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-rail-item.active .pgr-rail-zh {
+  color: #b82d20 !important;
+}
+
+@media (max-width: 1180px) {
+  html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] body::before {
+    background: #faf3e3 !important;
+    border-bottom: 1px solid rgba(176, 124, 42, 0.45) !important;
+  }
+
+  html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-left-rail {
+    background: #f6ecda !important;
+    border-bottom: 1px solid rgba(176, 124, 42, 0.48) !important;
+  }
+
+  html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-rail-item {
+    background: rgba(252, 247, 236, 0.95) !important;
+    border: 1px solid rgba(176, 124, 42, 0.42) !important;
+  }
+
+  html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-rail-item.active {
+    background: linear-gradient(90deg, rgba(184, 45, 32, 0.16) 0%, rgba(252, 247, 236, 0.98) 100%) !important;
+    border-color: #b82d20 !important;
+  }
+}
+
+/* 8.3 Home Stage (#tab-home): Five Realms Bar, Side Previews, Spaced Caption & 6-Plaque Dock */
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-wt-realms {
+  background: linear-gradient(90deg, rgba(184, 45, 32, 0.14) 0%, rgba(252, 247, 236, 0.95) 36%) !important;
+  border: 1px solid rgba(176, 124, 42, 0.58) !important;
+  border-left: 3.5px solid #b82d20 !important;
+  box-shadow: 0 10px 24px rgba(62, 40, 18, 0.18) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-wt-label {
+  color: #8f1d14 !important;
+  border-right-color: rgba(176, 124, 42, 0.35) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-realm-chip {
+  background: #f5ebd7 !important;
+  border: 1px solid rgba(176, 124, 42, 0.45) !important;
+  color: #1e140c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-realm-chip .rc-name {
+  color: #1e140c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-realm-chip .rc-sub {
+  color: #634a35 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-realm-chip:hover {
+  background: #f0dfbe !important;
+  border-color: #b82d20 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-sp-arrow {
+  background: rgba(252, 247, 236, 0.95) !important;
+  border-left-color: #b82d20 !important;
+  color: #24160c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-side-preview.next .pgr-sp-arrow {
+  border-right-color: #b82d20 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-sp-telemetry {
+  background: rgba(252, 247, 236, 0.9) !important;
+  color: #3d2a1b !important;
+  border-top: 1px solid rgba(176, 124, 42, 0.42) !important;
+  border-radius: 2px;
+  padding: 3px 6px !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .home-carousel-wrap {
+  border: 2px solid #b8862d !important;
+  box-shadow: 0 22px 54px rgba(54, 34, 14, 0.35) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-hc-spaced-text {
+  color: #24140a !important;
+  background: rgba(252, 247, 236, 0.9) !important;
+  border: 1px solid rgba(176, 124, 42, 0.48) !important;
+  border-radius: 99px !important;
+  padding: 3px 20px !important;
+  display: inline-block !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-dock-btn,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-dock-btn:link,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-dock-btn:visited {
+  background: linear-gradient(155deg, rgba(253, 249, 240, 0.96) 0%, rgba(244, 233, 210, 0.96) 100%) !important;
+  border: 1px solid rgba(176, 124, 42, 0.52) !important;
+  border-top: 2.5px solid #b82d20 !important;
+  box-shadow: 0 10px 24px rgba(62, 40, 18, 0.18) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-dock-btn:hover,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-dock-btn:active {
+  background: linear-gradient(145deg, #fffcf4 0%, #f3e2be 100%) !important;
+  border-color: #b82d20 !important;
+  box-shadow: 0 14px 28px rgba(62, 40, 18, 0.26) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-db-code {
+  color: #9e2216 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-db-title {
+  color: #1e140c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-db-sub {
+  color: #5c4532 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-db-watermark {
+  color: rgba(168, 108, 24, 0.12) !important;
+}
+
+/* 8.4 Data Tab (#tab-characters), Sidebars, Toolbars & Dossier Cards in Daylight Mode */
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-construct-stage {
+  background: linear-gradient(135deg, rgba(253, 249, 240, 0.95) 0%, rgba(243, 231, 206, 0.96) 100%) !important;
+  border: 1px solid rgba(176, 124, 42, 0.58) !important;
+  border-left: 4px solid #b82d20 !important;
+  box-shadow: 0 16px 38px rgba(62, 40, 18, 0.2) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-cs-beam {
+  background: linear-gradient(90deg, transparent 0%, rgba(218, 165, 74, 0.22) 50%, transparent 100%) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-cs-bg-name {
+  color: rgba(168, 108, 24, 0.08) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-char-select-slash {
+  background: #f5ebd7 !important;
+  border-color: rgba(176, 124, 42, 0.58) !important;
+  color: #8f1d14 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-cs-name {
+  color: #1e140c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-cs-omni-text,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-cs-emblem,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-cs-chevron {
+  color: #b82d20 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-cs-bio {
+  color: #3d2a1b !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-cs-specs {
+  color: #24160c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-cs-spec-item {
+  background: rgba(176, 124, 42, 0.12) !important;
+  border-color: rgba(176, 124, 42, 0.35) !important;
+  color: #1e140c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-cs-btn.secondary,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-cs-nav-btn {
+  background: #f5ebd7 !important;
+  border-color: rgba(176, 124, 42, 0.55) !important;
+  color: #24160c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-cs-page-num {
+  color: #24160c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .sidebar,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] #factionSidebar,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .content-toolbar,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-data-toolbar,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .lore-document-card,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .story-reader-card,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .char-showcase-card,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .char-grid-card,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .gallery-card,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .modal-dialog {
+  background: rgba(252, 247, 236, 0.95) !important;
+  border: 1px solid rgba(176, 124, 42, 0.45) !important;
+  color: #1e140c !important;
+  box-shadow: 0 12px 30px rgba(62, 40, 18, 0.18) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .modal-top-bar {
+  background: #f5ebd7 !important;
+  border-bottom: 2px solid #b82d20 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .modal-top-bar-title {
+  color: #1e140c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .sidebar-header,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] #factionSidebar .sidebar-header {
+  background: linear-gradient(90deg, rgba(184, 45, 32, 0.14) 0%, rgba(245, 235, 214, 0.96) 88%) !important;
+  border-bottom: 1px solid rgba(176, 124, 42, 0.38) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .sidebar-header h2,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .breadcrumb {
+  color: #8f1d14 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] #factionSidebar .filter-controls {
+  background: #f5ebd7 !important;
+  border-bottom-color: rgba(176, 124, 42, 0.32) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] #factionSidebar .toggle-filter {
+  background: #fbf6ea !important;
+  border-color: rgba(176, 124, 42, 0.42) !important;
+  border-left: 3px solid #b82d20 !important;
+  color: #1e140c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] #factionSidebar .select-row select {
+  background: #fbf6ea !important;
+  border-color: rgba(176, 124, 42, 0.48) !important;
+  color: #1e140c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .tree-item,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .lore-nav-item,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .story-nav-item {
+  color: #2c1c10 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .tree-item.active,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] #factionSidebar .tree-item.active,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .lore-nav-item.active,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .story-nav-item.active {
+  background: linear-gradient(90deg, rgba(184, 45, 32, 0.18) 0%, rgba(176, 124, 42, 0.1) 100%) !important;
+  border-color: rgba(184, 45, 32, 0.55) !important;
+  border-left: 3px solid #b82d20 !important;
+  color: #8f1d14 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-dt-stat {
+  background: #f5ebd7 !important;
+  border-color: rgba(176, 124, 42, 0.42) !important;
+  border-top: 2px solid #b82d20 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-dt-stat .stat-k {
+  color: #634a35 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-dt-stat .stat-v {
+  color: #8f1d14 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .view-mode-group {
+  background: #f3e6cc !important;
+  border-color: rgba(176, 124, 42, 0.45) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .faction-group-banner {
+  background: linear-gradient(90deg, rgba(184, 45, 32, 0.16) 0%, rgba(246, 236, 215, 0.96) 55%, rgba(252, 247, 236, 0.98) 100%) !important;
+  border: 1px solid rgba(176, 124, 42, 0.52) !important;
+  border-left: 4px solid #b82d20 !important;
+  color: #1e140c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .faction-group-banner h3 {
+  color: #1e140c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .fgb-member-pill,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .fgb-state-pill,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .fgb-img-pill {
+  background: #fbf6ea !important;
+  border-color: rgba(176, 124, 42, 0.45) !important;
+  color: #3d2a1b !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .char-header-row {
+  background: linear-gradient(90deg, rgba(184, 45, 32, 0.12) 0%, rgba(244, 233, 210, 0.78) 60%, transparent 100%) !important;
+  border-color: rgba(176, 124, 42, 0.36) !important;
+  border-left: 3px solid #b82d20 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .char-name {
+  color: #1e140c !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .dossier-kicker-text,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .fac-path-node,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .fac-path-sub {
+  color: #543f2e !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .badge-realm {
+  background: rgba(176, 124, 42, 0.15) !important;
+  border-color: rgba(176, 124, 42, 0.48) !important;
+  color: #3d2a1b !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .char-epithet {
+  background: rgba(184, 45, 32, 0.12) !important;
+  border-color: rgba(184, 45, 32, 0.45) !important;
+  border-left: 3px solid #b82d20 !important;
+  color: #8f1d14 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .badge-power {
+  background: linear-gradient(135deg, #c9382b 0%, #962117 100%) !important;
+  border-color: #8f1d14 !important;
+  color: #fff8e8 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .badge-power .bp-kicker {
+  color: #ffe39e !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .btn-compare-char {
+  background: #f5ebd7 !important;
+  border-color: rgba(176, 124, 42, 0.55) !important;
+  color: #24160c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .char-identities {
+  background: #f5ebd7 !important;
+  border-color: rgba(176, 124, 42, 0.35) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .identity-pill {
+  background: rgba(30, 122, 109, 0.12) !important;
+  border-color: rgba(30, 122, 109, 0.45) !important;
+  color: #13544b !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-subpanel-header .subpanel-title {
+  color: #543f2e !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .char-meta-grid {
+  background: #f4ead6 !important;
+  border-color: rgba(176, 124, 42, 0.32) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .meta-cell {
+  background: #fbf6ea !important;
+  border-color: rgba(176, 124, 42, 0.28) !important;
+  border-top: 2px solid #b8862d !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .meta-val {
+  color: #1e140c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .trait-item {
+  background: #fbf6ea !important;
+  border-color: rgba(176, 124, 42, 0.32) !important;
+  border-left: 3px solid #b8862d !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .trait-item-head strong {
+  color: #1e140c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .trait-item-body {
+  color: #2c1e14 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .ability-card,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .char-story-box {
+  background: #fbf6ea !important;
+  border-color: rgba(176, 124, 42, 0.36) !important;
+  color: #1e140c !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .ability-desc,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .char-story-content {
+  color: #26180e !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-wp-controls-bar {
+  background: rgba(252, 247, 236, 0.95) !important;
+  border-color: rgba(176, 124, 42, 0.48) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-wp-batch-info {
+  color: #2c1c10 !important;
+}
+
+/* Bottom HUD Bar & Subpage Headers in Daylight Mode */
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-bottom-hud {
+  background: linear-gradient(180deg, rgba(246, 236, 215, 0.9) 0%, rgba(240, 226, 198, 0.98) 100%) !important;
+  border-top: 1px solid rgba(176, 124, 42, 0.48) !important;
+  color: #543f2e !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-bh-brand,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-bh-caution-text,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-bh-arrows {
+  color: #8f1d14 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-bh-serial,
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .pgr-bh-slashes {
+  color: #634a35 !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .compare-site-header {
+  background: #fbf5e8 !important;
+  border-bottom: 1px solid rgba(176, 124, 42, 0.55) !important;
+}
+
+html[data-theme="pgr"][data-style="ancient"][data-ancient-palette="day"] .compare-action-btn {
+  background: #f4e9d3 !important;
+  border-color: rgba(176, 124, 42, 0.48) !important;
+  color: #24160c !important;
+}
+
+/* 8.5 Daylight Golden Nanmu Carved Lattice Sliding Doors Login (晴晝金絲楠木雕花拉門) */
+html[data-ancient-palette="day"] .intro-splash[data-intro-theme="ancient"],
+html[data-ancient-palette="day"] .intro-splash[data-intro-theme="ancient"].is-exiting {
+  background: transparent !important;
+}
+
+html[data-ancient-palette="day"] .ancient-door-beam {
+  background: linear-gradient(180deg, #542c14 0%, #3b1d0b 100%) !important;
+  border-color: #d4a24c !important;
+}
+
+html[data-ancient-palette="day"] .ancient-sliding-door {
+  background: linear-gradient(180deg, #5e3318 0%, #73401f 50%, #4d2812 100%) !important;
+}
+
+html[data-ancient-palette="day"] .door-transom-panel,
+html[data-ancient-palette="day"] .door-skirt-panel {
+  background:
+    repeating-linear-gradient(90deg, rgba(229, 185, 98, 0.14) 0px, rgba(229, 185, 98, 0.14) 2px, transparent 2px, transparent 28px),
+    linear-gradient(180deg, #4e2912 0%, #381c0b 100%) !important;
+  border-color: rgba(229, 185, 98, 0.78) !important;
+}
+
+html[data-ancient-palette="day"] .door-shoji-window {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 250, 232, 0.92) 0%, rgba(248, 224, 172, 0.76) 55%, rgba(212, 164, 98, 0.72) 100%) !important;
+  border-color: #d8a648 !important;
+  box-shadow: inset 0 0 32px rgba(92, 48, 18, 0.35) !important;
+}
+
+html[data-ancient-palette="day"] .ancient-plaque-card {
+  background: linear-gradient(180deg, rgba(253, 249, 240, 0.98) 0%, rgba(244, 232, 206, 0.98) 100%) !important;
+  border: 2px solid #b8862d !important;
+  box-shadow: 0 24px 60px rgba(48, 26, 10, 0.55), inset 0 0 0 4px rgba(176, 124, 42, 0.18) !important;
+}
+
+html[data-ancient-palette="day"] .plaque-corner {
+  border-color: #b82d20 !important;
+}
+
+html[data-ancient-palette="day"] .ancient-plaque-kicker {
+  color: #8f1d14 !important;
+}
+
+html[data-ancient-palette="day"] .ancient-plaque-title {
+  color: #1e120a !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+html[data-ancient-palette="day"] .ancient-plaque-sub,
+html[data-ancient-palette="day"] .ancient-sp-meta {
+  color: #543f2e !important;
+}
+
+html[data-ancient-palette="day"] .ancient-sp-track {
+  background: rgba(176, 124, 42, 0.16) !important;
+  border-color: rgba(176, 124, 42, 0.52) !important;
+}
+
+html[data-ancient-palette="day"] .ancient-sp-pct {
+  color: #8f1d14 !important;
+}
+
+html[data-ancient-palette="day"] .ancient-scroll-tag {
+  background: #f5ebd7 !important;
+  border-color: rgba(176, 124, 42, 0.42) !important;
+  color: #634a35 !important;
+}
+
+html[data-ancient-palette="day"] .ancient-scroll-tag.is-locked {
+  background: rgba(184, 45, 32, 0.14) !important;
+  border-color: #b82d20 !important;
+  color: #8f1d14 !important;
+}
+
+
