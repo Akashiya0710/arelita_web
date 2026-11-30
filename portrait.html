@@ -407,7 +407,7 @@
   <footer class="pgr-viewer-bottom-hud" aria-hidden="true">
     <span>▶ ▶ ▶ ARELITA FORCE // CHARACTER ILLUSTRATION TERMINAL</span>
     <span class="caution">▽ CAUTION // HIGH-RESOLUTION OPTICAL FEED</span>
-    <span>SYS.VER // ARL-36-HD //////////////// ◢</span>
+    <span>SYS.VER // ARL-37-HD //////////////// ◢</span>
   </footer>
 
   <script>
@@ -415,7 +415,10 @@
       "use strict";
 
       const params = new URLSearchParams(window.location.search);
-      const src = params.get("src") || "";
+      const rawSrc = params.get("src") || "";
+      const src = rawSrc && /(雷風|烈火|久我_道真|柔_芸|盧克斯)/.test(rawSrc) && !rawSrc.includes("?")
+        ? `${rawSrc}?v=20261201`
+        : rawSrc;
       const caption = params.get("caption") || "角色立繪檢視";
 
       const titleEl = document.getElementById("charTitle");

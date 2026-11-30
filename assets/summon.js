@@ -439,7 +439,7 @@
   function getPortraitUrl(rawPath) {
     if (!rawPath) return "";
     const mapped = String(rawPath).replace(/^亞雷利塔角色形象[\/\\]/, "assets/portraits/");
-    return mapped.includes("雷風") ? `${mapped}?v=20261129` : mapped;
+    return /(雷風|烈火|久我_道真|柔_芸|盧克斯)/.test(mapped) ? `${mapped}?v=20261201` : mapped;
   }
 
   // ==================== ALL-ATTRIBUTES HANDBOOK COLOR SYSTEM (156 ATTRIBUTES) ====================

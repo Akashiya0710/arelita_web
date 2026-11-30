@@ -204,7 +204,7 @@
   function getPortraitUrl(imgPath) {
     if (!imgPath) return "";
     const mapped = String(imgPath).replace(/^亞雷利塔角色(形象|立繪)[\/\\]/, "assets/portraits/");
-    return mapped.includes("雷風") ? `${mapped}?v=20261129` : mapped;
+    return /(雷風|烈火|久我_道真|柔_芸|盧克斯)/.test(mapped) ? `${mapped}?v=20261201` : mapped;
   }
 
   function computePowerRank(rawPower) {

@@ -918,7 +918,7 @@
   function getPortraitUrl(imgPath) {
     if (!imgPath) return "";
     const mapped = String(imgPath).replace(/^亞雷利塔角色形象[\/\\]/, "assets/portraits/");
-    return mapped.includes("雷風") ? `${mapped}?v=20261129` : mapped;
+    return /(雷風|烈火|久我_道真|柔_芸|盧克斯)/.test(mapped) ? `${mapped}?v=20261201` : mapped;
   }
 
   function renderCharacterShowcaseCard(c, isModal = false) {
@@ -3525,7 +3525,7 @@
 
       const dockAncientMeta = [
         ["卷壹 ・ 群英譜", "角色陣營圖鑑 (177)"],
-        ["卷貳 ・ 丹青閣", "角色立繪畫廊 (36)"],
+        ["卷貳 ・ 丹青閣", "角色立繪畫廊 (37)"],
         ["卷叁 ・ 羈絆錄", "角色關係圖譜 ↗"],
         ["卷肆 ・ 演武堂", "戰力能力對比 ↗"],
         ["卷伍 ・ 封神榜", "全角色排行榜 ↗"],
@@ -4062,7 +4062,7 @@
     if (infoEl) {
       const startNum = pgrWpBatchIdx * batchSize + 1;
       const endNum = Math.min((pgrWpBatchIdx + 1) * batchSize, list.length);
-      infoEl.textContent = `立繪展示分組 // ${String(pgrWpBatchIdx + 1).padStart(2, "0")} / ${String(totalBatches).padStart(2, "0")}（目前顯示 36 幅角色立繪中之第 ${startNum}-${endNum} 幅）`;
+      infoEl.textContent = `立繪展示分組 // ${String(pgrWpBatchIdx + 1).padStart(2, "0")} / ${String(totalBatches).padStart(2, "0")}（目前顯示 ${list.length} 幅角色立繪中之第 ${startNum}-${endNum} 幅）`;
     }
 
     bentoEl.querySelectorAll(".pgr-wp-card").forEach((card) => {
