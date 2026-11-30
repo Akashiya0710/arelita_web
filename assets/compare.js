@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
   "use strict";
 
   const DATA = window.ARELITA_DATA || { characters: [], attributeCategories: [] };
@@ -504,7 +504,7 @@
   function getPortraitUrl(imgPath) {
     if (!imgPath) return "";
     const mapped = String(imgPath).replace(/^亞雷利塔角色形象[\/\\]/, "assets/portraits/");
-    return /(雷風|烈火|久我_道真|柔_芸|盧克斯)/.test(mapped) ? `${mapped}?v=20261201` : mapped;
+    return /(雷風|烈火|久我_道真|柔_芸|盧克斯)/.test(mapped) ? `${mapped}?v=20261201_v2` : mapped;
   }
 
   // ==================== DUAL-WINDOW COMPARISON STATE ====================
