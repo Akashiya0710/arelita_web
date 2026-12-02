@@ -771,7 +771,9 @@
       `;
     });
 
+    const prevScrollTop = container.scrollTop;
     container.innerHTML = html;
+    container.scrollTop = prevScrollTop;
 
     // Bind Expand All / Collapse All
     const btnExpandAll = document.getElementById("btnExpandAllTree");
@@ -874,7 +876,6 @@
         state.selectedSubFaction = s;
         renderFactionTree();
         renderCharacters();
-        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
   }
@@ -1330,7 +1331,9 @@
       `;
     });
 
+    const prevScrollTop = container.scrollTop;
     container.innerHTML = html;
+    container.scrollTop = prevScrollTop;
 
     // Bind main group banner collapse
     container.querySelectorAll("[data-toggle-main-group]").forEach((banner) => {
@@ -1818,14 +1821,15 @@
       `;
     });
 
+    const prevAttrScrollTop = navContainer.scrollTop;
     navContainer.innerHTML = html;
+    navContainer.scrollTop = prevAttrScrollTop;
 
     navContainer.querySelectorAll("[data-select-attr-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.selectedAttrCatId = btn.getAttribute("data-select-attr-cat") || "";
         renderAttributeNav();
         renderAttributeCatalog();
-        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
   }
@@ -1998,7 +2002,9 @@
       `;
     });
 
+    const prevScrollTop = container.scrollTop;
     container.innerHTML = html;
+    container.scrollTop = prevScrollTop;
 
     container.querySelectorAll("[data-select-attr-item]").forEach((card) => {
       card.addEventListener("click", () => {
@@ -2144,7 +2150,9 @@
       }
     });
 
+    const prevLoreScrollTop = navContainer.scrollTop;
     navContainer.innerHTML = html;
+    navContainer.scrollTop = prevLoreScrollTop;
 
     navContainer.querySelectorAll("[data-toggle-lore-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -2160,7 +2168,6 @@
         state.selectedLoreMode = "org-overview";
         renderLoreNav();
         renderLoreDocument();
-        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
 
@@ -2171,7 +2178,6 @@
         state.selectedLoreOrg = orgName;
         renderLoreNav();
         renderLoreDocument();
-        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
 
@@ -2181,7 +2187,6 @@
         state.selectedLoreId = btn.getAttribute("data-lore-id");
         renderLoreNav();
         renderLoreDocument();
-        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
   }
@@ -2588,7 +2593,9 @@
       `;
     });
 
+    const prevStoryScrollTop = navContainer.scrollTop;
     navContainer.innerHTML = html;
+    navContainer.scrollTop = prevStoryScrollTop;
 
     const btnExp = document.getElementById("btnExpandAllStoryTree");
     const btnCol = document.getElementById("btnCollapseAllStoryTree");
@@ -2619,7 +2626,6 @@
         state.selectedStoryId = btn.getAttribute("data-story-id");
         renderStoryNav();
         renderStoryContent();
-        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
   }
@@ -2905,7 +2911,9 @@
       html += `</div></div>`;
     });
 
+    const prevScrollTop = container.scrollTop;
     container.innerHTML = html;
+    container.scrollTop = prevScrollTop;
 
     // Expand / Collapse all gallery tree
     const btnExp = document.getElementById("btnExpandAllGalleryTree");
@@ -2993,7 +3001,6 @@
         state.gallerySubFaction = s;
         renderGalleryNav();
         renderGallery();
-        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
   }
@@ -3103,7 +3110,9 @@
       `;
     });
 
+    const prevScrollTop = container.scrollTop;
     container.innerHTML = html;
+    container.scrollTop = prevScrollTop;
 
     container.querySelectorAll("[data-toggle-gallery-group]").forEach((banner) => {
       banner.addEventListener("click", () => {
