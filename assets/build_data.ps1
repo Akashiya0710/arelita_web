@@ -18,6 +18,7 @@ $explicitImageMap = @{
     "蘿克莉絲 菲爾德 慕夏" = "亞雷利塔角色形象/蘿克莉絲_菲爾德.png"
     "塞西莉雅 瑪德萊特" = "亞雷利塔角色形象/塞西莉亞_瑪德萊特.png"
     "不明（清水 若雨）" = "亞雷利塔角色形象/清水_若雨.png"
+    "倷德 歐斯拉 卡迦" = "亞雷利塔角色形象/倷德 (1).png"
 }
 
 function Find-CharacterImage($baseName, $charName) {
