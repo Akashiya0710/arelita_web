@@ -7,7 +7,7 @@ $rootPath = (Get-Location).Path
 $imageFiles = Get-ChildItem -Path "亞雷利塔角色形象" -File | Where-Object { $_.Name -ne "IMG_0604.JPG" }
 
 $explicitImageMap = @{
-    "雅希棋 艾比斯" = "亞雷利塔角色形象/亞希棋_艾比斯.png"
+    "雅希棋 艾比斯" = "亞雷利塔角色形象/雅希棋_艾比斯.png"
     "德菈 貝西卡" = "亞雷利塔角色形象/德菈_貝希卡.png"
     "阿撒托斯 阿斯拉 凱撒(2)" = "亞雷利塔角色形象/阿撒托斯.png"
     "阿撒托斯 阿斯拉 凱撒" = "亞雷利塔角色形象/阿撒托斯.png"
