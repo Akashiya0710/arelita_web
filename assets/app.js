@@ -919,7 +919,7 @@
   function getPortraitUrl(imgPath) {
     if (!imgPath) return "";
     const mapped = String(imgPath).replace(/^亞雷利塔角色形象[\/\\]/, "assets/portraits/");
-    return /(雷風|烈火|久我_道真|柔_芸|盧克斯|矢野_海翔|鹿苑寺_照寺|雷格納_尼達羅斯|淺野_歆音|倷德)/.test(mapped) ? `${mapped}?v=20261203` : mapped;
+    return /(雷風|烈火|久我_道真|柔_芸|盧克斯|矢野_海翔|鹿苑寺_照寺|雷格納_尼達羅斯|淺野_歆音|倷德|巴哈姆特)/.test(mapped) ? `${mapped}?v=20261205` : mapped;
   }
 
   function renderCharacterShowcaseCard(c, isModal = false) {
@@ -3534,7 +3534,7 @@
 
       const dockAncientMeta = [
         ["卷壹 ・ 群英譜", "角色陣營圖鑑 (177)"],
-        ["卷貳 ・ 丹青閣", "角色立繪畫廊 (39)"],
+        ["卷貳 ・ 丹青閣", "角色立繪畫廊 (40)"],
         ["卷叁 ・ 羈絆錄", "角色關係圖譜 ↗"],
         ["卷肆 ・ 演武堂", "戰力能力對比 ↗"],
         ["卷伍 ・ 封神榜", "全角色排行榜 ↗"],
