@@ -1441,20 +1441,16 @@
     let pointerNormX = 0;
     let pointerNormY = 0;
 
-    const ZH_NUMS = ["壹", "貳", "叁", "肆", "伍"];
-
     function getSlideMeta(idx) {
       const sl = slides[(idx + slides.length) % slides.length];
-      if (!sl) return { src: "", label: "ARCHIVE", zhLabel: "五界藏書", coord: "EPOCH #12026", fx: "worldtree" };
+      if (!sl) return { src: "", label: "ARCHIVE", coord: "EPOCH #12026", fx: "worldtree" };
       const img = sl.querySelector(".carousel-bg-img, img");
       const badge = sl.querySelector(".carousel-badge");
       const parts = badge ? badge.textContent.split("//") : [];
       const rawBadge = parts[0] ? parts[0].trim() : "ARCHIVE";
-      const zhBadge = parts[1] ? parts[1].trim() : rawBadge;
       return {
         src: img ? img.getAttribute("src") || "" : "",
         label: rawBadge,
-        zhLabel: zhBadge,
         coord: sl.getAttribute("data-coord") || "EPOCH #12026 // REALM SYNC 99.8%",
         fx: sl.getAttribute("data-fx-theme") || "worldtree"
       };
@@ -1466,25 +1462,20 @@
       const curMeta = getSlideMeta(currentIdx);
       const prevMeta = getSlideMeta(prevIdx);
       const nextMeta = getSlideMeta(nextIdx);
-      const isAnc = getActiveStyleMode() === "ancient";
       if (sidePrevImg && prevMeta.src) sidePrevImg.src = prevMeta.src;
       if (sideNextImg && nextMeta.src) sideNextImg.src = nextMeta.src;
-      if (sidePrevNum) sidePrevNum.textContent = isAnc ? `卷${ZH_NUMS[prevIdx] || prevIdx + 1}` : String(prevIdx + 1).padStart(2, "0");
-      if (sideNextNum) sideNextNum.textContent = isAnc ? `卷${ZH_NUMS[nextIdx] || nextIdx + 1}` : String(nextIdx + 1).padStart(2, "0");
-      if (sidePrevTitle) sidePrevTitle.textContent = isAnc ? prevMeta.zhLabel : prevMeta.label;
-      if (sideNextTitle) sideNextTitle.textContent = isAnc ? nextMeta.zhLabel : nextMeta.label;
+      if (sidePrevNum) sidePrevNum.textContent = String(prevIdx + 1).padStart(2, "0");
+      if (sideNextNum) sideNextNum.textContent = String(nextIdx + 1).padStart(2, "0");
+      if (sidePrevTitle) sidePrevTitle.textContent = prevMeta.label;
+      if (sideNextTitle) sideNextTitle.textContent = nextMeta.label;
       if (sidePrevMeta) {
-        sidePrevMeta.textContent = isAnc
-          ? `卷帙 ・ 第${ZH_NUMS[prevIdx] || prevIdx + 1}卷 · ${prevMeta.zhLabel}`
-          : `SECTOR // 0${prevIdx + 1} · ${prevMeta.label.slice(0, 14)}`;
+        sidePrevMeta.textContent = `SECTOR // 0${prevIdx + 1} · ${prevMeta.label.slice(0, 14)}`;
       }
       if (sideNextMeta) {
-        sideNextMeta.textContent = isAnc
-          ? `卷帙 ・ 第${ZH_NUMS[nextIdx] || nextIdx + 1}卷 · ${nextMeta.zhLabel}`
-          : `SECTOR // 0${nextIdx + 1} · ${nextMeta.label.slice(0, 14)}`;
+        sideNextMeta.textContent = `SECTOR // 0${nextIdx + 1} · ${nextMeta.label.slice(0, 14)}`;
       }
       if (coordTag) {
-        coordTag.textContent = isAnc ? `古神紀至救贖紀 ・ ${curMeta.zhLabel}` : curMeta.coord;
+        coordTag.textContent = curMeta.coord;
       }
       activeFxTheme = curMeta.fx;
       burstEnergy = 1.0;
@@ -1641,10 +1632,7 @@
           const h = fxCanvas.height;
           ctx.clearRect(0, 0, w, h);
 
-          const isAncientStyle = getActiveStyleMode() === "ancient";
-          const pal = isAncientStyle
-            ? { primary: "#f7dc9c", secondary: "#ff9d3b", glow: "rgba(229, 185, 98, 0.42)" }
-            : (SLIDE_FX_PALETTES[activeFxTheme] || SLIDE_FX_PALETTES.worldtree);
+          const pal = SLIDE_FX_PALETTES[activeFxTheme] || SLIDE_FX_PALETTES.worldtree;
           if (burstEnergy > 0.01) {
             burstEnergy *= 0.92;
             const grad = ctx.createRadialGradient(w * 0.5, h * 0.42, 10, w * 0.5, h * 0.42, w * 0.55);
@@ -3193,19 +3181,13 @@
     updateBodyModalState();
   }
 
-  // ==================== BGM AUDIO ENGINE (望明月 & Hikari MP3 & CUSTOM AUDIO) ====================
+  // ==================== BGM AUDIO ENGINE (Hikari MP3 & CUSTOM AUDIO) ====================
   const PGR_DEFAULT_BGM_SRC = "Hikari - Clovis Reyes & VDYCD - VDYCD.mp3";
-  const ANCIENT_DEFAULT_BGM_SRC = "望月明 - Soulloom苏洛牧.mp3";
-
-  function getActiveStyleMode() {
-    const raw = document.documentElement.getAttribute("data-style") || localStorage.getItem("arelita_style_mode") || "ancient";
-    return raw === "ancient" ? "ancient" : "tech";
-  }
 
   const savedBgmVolRaw = localStorage.getItem("arelita_bgm_vol");
   const bgmSystem = {
     isPlaying: false,
-    track: getActiveStyleMode() === "ancient" ? "wangmingyue" : "hikari", // 'wangmingyue' | 'hikari' | 'custom'
+    track: "hikari", // 'hikari' | 'custom'
     volume: (savedBgmVolRaw !== null && savedBgmVolRaw !== "" ? Number(savedBgmVolRaw) : 8) / 100,
     ctx: null,
     customObjectUrl: "",
@@ -3226,7 +3208,7 @@
         audioEl.src = bgmSystem.customObjectUrl;
       }
     } else {
-      const targetFile = bgmSystem.track === "wangmingyue" ? ANCIENT_DEFAULT_BGM_SRC : PGR_DEFAULT_BGM_SRC;
+      const targetFile = PGR_DEFAULT_BGM_SRC;
       const targetEncoded = encodeURI(targetFile);
       const currentAttr = audioEl.getAttribute("src") || "";
       if (currentAttr !== targetFile && !audioEl.src.endsWith(targetEncoded)) {
@@ -3340,12 +3322,7 @@
     }
     if (pgrAudioBtn && pgrAudioText) {
       pgrAudioBtn.classList.toggle("playing", bgmSystem.isPlaying);
-      const isAnc = getActiveStyleMode() === "ancient";
-      if (isAnc) {
-        pgrAudioText.textContent = bgmSystem.isPlaying ? "雅樂：奏鳴" : "雅樂：靜音";
-      } else {
-        pgrAudioText.textContent = bgmSystem.isPlaying ? "AUDIO ON" : "AUDIO OFF";
-      }
+      pgrAudioText.textContent = bgmSystem.isPlaying ? "AUDIO ON" : "AUDIO OFF";
     }
     if (volSlider && volValue) {
       const pct = Math.round(bgmSystem.volume * 100);
@@ -3377,9 +3354,8 @@
     const customTrackBtn = document.getElementById("bgmCustomTrackBtn");
     const audioEl = getBgmAudioElement();
 
-    const defaultTrack = getActiveStyleMode() === "ancient" ? "wangmingyue" : "hikari";
-    bgmSystem.track = defaultTrack;
-    localStorage.setItem("arelita_bgm_track", defaultTrack);
+    bgmSystem.track = "hikari";
+    localStorage.setItem("arelita_bgm_track", "hikari");
     ensureBgmAudioSource();
     updateBgmUI();
 
@@ -3410,8 +3386,6 @@
         const chosen = btn.getAttribute("data-bgm-track");
         if (chosen === "custom" && bgmSystem.customObjectUrl) {
           bgmSystem.track = "custom";
-        } else if (chosen === "wangmingyue") {
-          bgmSystem.track = "wangmingyue";
         } else {
           bgmSystem.track = "hikari";
         }
@@ -3443,122 +3417,20 @@
 
   // ==================== THEME & SCROLL CONTROLS ====================
   function applyTheme() {
-    const rawMode = localStorage.getItem("arelita_style_mode") || "ancient";
-    const styleMode = rawMode === "ancient" ? "ancient" : "tech";
     state.theme = "pgr";
     document.documentElement.setAttribute("data-theme", "pgr");
-    document.documentElement.setAttribute("data-style", styleMode);
+    document.documentElement.removeAttribute("data-style");
+    document.documentElement.removeAttribute("data-ancient-palette");
+
+    try {
+      localStorage.removeItem("arelita_style_mode");
+      localStorage.removeItem("arelita_ancient_palette");
+      localStorage.removeItem("arelita_day_edition_ready");
+    } catch (e) {}
 
     const pal = localStorage.getItem("arelita_pgr_palette") || "blue";
     state.pgrPalette = pal;
-    if (styleMode === "tech") {
-      document.documentElement.setAttribute("data-pgr-palette", pal);
-    } else {
-      document.documentElement.removeAttribute("data-pgr-palette");
-    }
-
-    const ancPal = localStorage.getItem("arelita_ancient_palette") || "night";
-    const isAncDay = ancPal === "day";
-    document.documentElement.setAttribute("data-ancient-palette", isAncDay ? "day" : "night");
-
-    const brandMain = document.getElementById("pgrTopBrandMain");
-    const brandSub = document.getElementById("pgrTopBrandSub");
-    const subBarText = document.querySelector(".pgr-sh-sub-text");
-    const btmBrand = document.getElementById("pgrBottomBrandText");
-    const btmCenter = document.getElementById("pgrBottomCenterText");
-    const btmSerial = document.getElementById("pgrBottomSerialText");
-    const homeSpaced = document.querySelector(".pgr-hc-spaced-text");
-    const beamTopOrn = document.querySelector(".ancient-door-beam.beam-top .ancient-beam-ornament");
-    const plaqueKicker = document.querySelector(".ancient-plaque-kicker");
-
-    if (styleMode === "ancient") {
-      const editionLabel = isAncDay ? "晴晝長安" : "燈火長安";
-      if (brandMain) brandMain.textContent = "亞雷利塔";
-      if (brandSub) brandSub.textContent = `${editionLabel}・五界藏書`;
-      if (subBarText) subBarText.textContent = `${editionLabel} ・ 亞雷利塔藏書閣`;
-      if (btmBrand) btmBrand.textContent = `亞雷利塔 ・ ${editionLabel} ・ 五界藏書閣`;
-      if (btmCenter) btmCenter.textContent = isAncDay ? "❖ 晴晝藏書閣 ❖" : "❖ 夜明藏書閣 ❖";
-      if (btmSerial) btmSerial.textContent = "卷帙 ・ 壹柒柒人物譜";
-      if (homeSpaced) {
-        homeSpaced.innerHTML = isAncDay
-          ? "亞 雷 利 塔 &nbsp;&nbsp; ・ &nbsp;&nbsp; 晴 晝 長 安 &nbsp;&nbsp; ・ &nbsp;&nbsp; 五 界 藏 書 閣"
-          : "亞 雷 利 塔 &nbsp;&nbsp; ・ &nbsp;&nbsp; 萬 家 燈 火 &nbsp;&nbsp; ・ &nbsp;&nbsp; 五 界 藏 書 閣";
-      }
-      if (beamTopOrn) {
-        beamTopOrn.innerHTML = isAncDay
-          ? "❖ &nbsp; 晴 晝 長 安 ・ 五 界 藏 書 閣 &nbsp; ❖"
-          : "❖ &nbsp; 燈 火 長 安 ・ 五 界 藏 書 閣 &nbsp; ❖";
-      }
-      if (plaqueKicker) {
-        plaqueKicker.textContent = isAncDay ? "歲 次 紀 年 ・ 晴 晝 長 安" : "歲 次 紀 年 ・ 燈 火 長 安";
-      }
-
-      // Convert Left Rail, Five Realms Bar, Carousel Frame & 6-Plaque Dock labels to Pure Classical Chinese
-      const railEnMap = {
-        home: "卷壹 ・ 首頁",
-        characters: "卷貳 ・ 群英",
-        world: "卷叁 ・ 山河",
-        attributes: "卷肆 ・ 萬象",
-        stories: "卷伍 ・ 奇譚",
-        gallery: "卷陸 ・ 丹青",
-        others: "卷柒 ・ 星盤"
-      };
-      document.querySelectorAll(".pgr-rail-item[data-pgr-tab]").forEach((btn) => {
-        const key = btn.getAttribute("data-pgr-tab");
-        const enEl = btn.querySelector(".pgr-rail-en");
-        if (enEl && railEnMap[key]) enEl.textContent = railEnMap[key];
-      });
-
-      const wtLabel = document.querySelector(".pgr-wt-label span:last-child");
-      if (wtLabel) wtLabel.textContent = "五界門扉 ・ 靈脈共鳴";
-      const realmSubs = ["二十五國", "垂直九層", "浮空聖域", "晝夜顛倒", "無色境域"];
-      document.querySelectorAll(".pgr-realm-chip .rc-sub").forEach((el, idx) => {
-        if (realmSubs[idx]) el.textContent = realmSubs[idx];
-      });
-
-      const prevArrowTxt = document.querySelector("#pgrSidePreviewLeft .pgr-sp-arrow span:last-child");
-      if (prevArrowTxt) prevArrowTxt.textContent = "上一卷 ・ 輿圖";
-      const nextArrowTxt = document.querySelector("#pgrSidePreviewRight .pgr-sp-arrow span:first-child");
-      if (nextArrowTxt) nextArrowTxt.textContent = "下一卷 ・ 輿圖";
-      const frameBrandTxt = document.querySelector(".pgr-frame-brand-tag span:last-child");
-      if (frameBrandTxt) frameBrandTxt.textContent = `${editionLabel} ・ 亞雷利塔藏書閣`;
-
-      document.querySelectorAll(".carousel-slide .carousel-badge").forEach((b) => {
-        if (!b.hasAttribute("data-orig-badge")) {
-          b.setAttribute("data-orig-badge", b.textContent);
-        }
-        const orig = b.getAttribute("data-orig-badge") || "";
-        const zhPart = orig.split("//")[1];
-        if (zhPart) b.textContent = `❖ ${zhPart.trim()} ❖`;
-      });
-
-      const dockAncientMeta = [
-        ["卷壹 ・ 群英譜", "角色陣營圖鑑 (177)"],
-        ["卷貳 ・ 丹青閣", "角色立繪畫廊 (40)"],
-        ["卷叁 ・ 羈絆錄", "角色關係圖譜 ↗"],
-        ["卷肆 ・ 演武堂", "戰力能力對比 ↗"],
-        ["卷伍 ・ 封神榜", "全角色排行榜 ↗"],
-        ["卷陸 ・ 觀星台", "角色召喚模擬 ↗"]
-      ];
-      document.querySelectorAll(".pgr-home-dock .pgr-dock-btn").forEach((btn, idx) => {
-        const cEl = btn.querySelector(".pgr-db-code");
-        const tEl = btn.querySelector(".pgr-db-title");
-        const wEl = btn.querySelector(".pgr-db-watermark");
-        if (dockAncientMeta[idx]) {
-          if (cEl) cEl.textContent = dockAncientMeta[idx][0];
-          if (tEl) tEl.textContent = dockAncientMeta[idx][1];
-          if (wEl) wEl.textContent = ["壹", "貳", "叁", "肆", "伍", "陸"][idx];
-        }
-      });
-    } else {
-      if (brandMain) brandMain.textContent = "ARELITA";
-      if (brandSub) brandSub.textContent = "WORLD ARCHIVE";
-      if (subBarText) subBarText.textContent = "TACTICAL ARCHIVE // ARELITA";
-      if (btmBrand) btmBrand.textContent = "ARELITA FORCE // TACTICAL TERMINAL";
-      if (btmCenter) btmCenter.textContent = "▽ CAUTION";
-      if (btmSerial) btmSerial.textContent = "SYS.VER // ARL-177-PGR";
-      if (homeSpaced) homeSpaced.innerHTML = "T H E &nbsp;&nbsp; A R E L I T A &nbsp;&nbsp; W O R L D &nbsp;&nbsp; A R C H I V E &nbsp;&nbsp; // &nbsp;&nbsp; 五 界 戰 術 終 端";
-    }
+    document.documentElement.setAttribute("data-pgr-palette", pal);
   }
 
   // ==================== EVENT LISTENERS ====================
@@ -3641,74 +3513,30 @@
       });
     }
 
-    function updateStyleAndPaletteControlsUI() {
-      const isAncient = getActiveStyleMode() === "ancient";
-      const styleBtn = document.getElementById("styleModeToggleBtn");
-      const styleIcon = document.getElementById("styleModeIcon");
-      const styleText = document.getElementById("styleModeText");
+    function updatePaletteControlsUI() {
       const paletteBtn = document.getElementById("pgrPaletteToggleBtn");
       const paletteText = document.getElementById("pgrPaletteText");
-
-      if (isAncient) {
-        const ancPal = localStorage.getItem("arelita_ancient_palette") || "night";
-        const isDay = ancPal === "day";
-        if (styleIcon) styleIcon.textContent = "⚔️";
-        if (styleText) styleText.textContent = "科技戰術";
-        if (styleBtn) styleBtn.setAttribute("title", "目前為【中華古風版】，點擊切換至【科技戰術版】");
-        if (paletteText) {
-          paletteText.textContent = isDay ? "☀️ 白晝版・晴晝長安" : "🌙 夜晚版・燈火長安";
-        }
-        if (paletteBtn) {
-          paletteBtn.setAttribute(
-            "title",
-            isDay
-              ? "目前為中華古風【白晝版：晴晝長安】，點擊切換為【夜晚版：燈火長安】"
-              : "目前為中華古風【夜晚版：燈火長安】，點擊切換為【白晝版：晴晝長安】"
-          );
-        }
-      } else {
-        if (styleIcon) styleIcon.textContent = "🏮";
-        if (styleText) styleText.textContent = "中華古風";
-        if (styleBtn) styleBtn.setAttribute("title", "目前為【科技戰術版】，點擊切換至【中華古風版】");
-        const isBlue = (localStorage.getItem("arelita_pgr_palette") || "blue") === "blue";
-        if (paletteText) paletteText.textContent = isBlue ? "AZURE BLUE" : "CRIMSON RED";
-        if (paletteBtn) {
-          paletteBtn.setAttribute(
-            "title",
-            isBlue ? "目前為【戰術湛藍】模式，點擊切換為【戰術黑紅】" : "目前為【戰術黑紅】模式，點擊切換為【戰術湛藍】"
-          );
-        }
+      const isBlue = (localStorage.getItem("arelita_pgr_palette") || "blue") === "blue";
+      if (paletteText) paletteText.textContent = isBlue ? "AZURE BLUE" : "CRIMSON RED";
+      if (paletteBtn) {
+        paletteBtn.setAttribute(
+          "title",
+          isBlue ? "目前為【戰術湛藍】模式，點擊切換為【戰術黑紅】" : "目前為【戰術黑紅】模式，點擊切換為【戰術湛藍】"
+        );
       }
-    }
-
-    const styleModeToggleBtn = document.getElementById("styleModeToggleBtn");
-    if (styleModeToggleBtn) {
-      styleModeToggleBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const nextMode = getActiveStyleMode() === "ancient" ? "tech" : "ancient";
-        localStorage.setItem("arelita_style_mode", nextMode);
-        location.reload();
-      });
     }
 
     const pgrPaletteToggleBtn = document.getElementById("pgrPaletteToggleBtn");
     if (pgrPaletteToggleBtn) {
       pgrPaletteToggleBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (getActiveStyleMode() === "ancient") {
-          const curAnc = localStorage.getItem("arelita_ancient_palette") || "night";
-          const nextAnc = curAnc === "day" ? "night" : "day";
-          localStorage.setItem("arelita_ancient_palette", nextAnc);
-          location.reload();
-          return;
-        }
         const cur = localStorage.getItem("arelita_pgr_palette") || "blue";
         const next = cur === "blue" ? "crimson" : "blue";
         localStorage.setItem("arelita_pgr_palette", next);
         location.reload();
       });
     }
-    updateStyleAndPaletteControlsUI();
+    updatePaletteControlsUI();
 
     const pgrAudioMirrorBtn = document.getElementById("pgrAudioMirrorBtn");
     if (pgrAudioMirrorBtn) {
@@ -3911,9 +3739,8 @@
     const pageEl = document.getElementById("pgrCsPageNum");
     const relLink = document.getElementById("pgrCsRelLink");
 
-    const isAnc = getActiveStyleMode() === "ancient";
     if (nameEl) nameEl.innerHTML = formatCharacterDisplayName(c.name);
-    if (epEl) epEl.textContent = isAnc ? `稱號 ・ ${epithet}` : `OMNIFRAME // ${epithet}`;
+    if (epEl) epEl.textContent = `OMNIFRAME // ${epithet}`;
     if (bioEl) bioEl.textContent = bioText;
     if (facEl) facEl.textContent = `${c.realm}・${c.faction}${c.subFaction ? " / " + c.subFaction : ""}`;
     if (tierEl) tierEl.textContent = c.power || "UNRANKED";
@@ -3933,9 +3760,7 @@
       imgEl.classList.add("is-switching", transMode);
     }
     if (ribEl) {
-      ribEl.textContent = isAnc
-        ? `亞雷利塔 ・ ${c.faction} ・ ${c.name} ・ ${c.power || "群英"}`
-        : `ARELITA // ${c.faction} // ${c.name} // ${c.power || "CONSTRUCT"}`;
+      ribEl.textContent = `ARELITA // ${c.faction} // ${c.name} // ${c.power || "CONSTRUCT"}`;
     }
     if (bgNameEl) {
       bgNameEl.textContent = c.faction || "CONSTRUCT";
@@ -3943,7 +3768,7 @@
     if (pageEl) {
       const curStr = String(pgrConstructIdx + 1).padStart(2, "0");
       const totStr = String(pgrConstructList.length).padStart(2, "0");
-      pageEl.textContent = isAnc ? `❖ 卷 ${curStr} / ${totStr} ❖` : `■ ${curStr} / ${totStr} ■`;
+      pageEl.textContent = `■ ${curStr} / ${totStr} ■`;
     }
     if (relLink) {
       relLink.href = `relations.html?char=${encodeURIComponent(c.name)}`;
@@ -4162,21 +3987,8 @@
     others: { code: "EVENT 07", title: "OTHERS // 關係圖與擴充系統", page: "07", watermark: "SYSTEMS" }
   };
 
-  const ANCIENT_TAB_TELEMETRY = {
-    home: { code: "卷 壹", title: "月夜臨川 ・ 五界藏書總覽", page: "壹", watermark: "亞雷利塔" },
-    characters: { code: "卷 貳", title: "群英譜錄 ・ 角色陣營圖鑑", page: "貳", watermark: "群英譜" },
-    world: { code: "卷 叁", title: "山河輿圖 ・ 世界觀與設定", page: "叁", watermark: "山河志" },
-    attributes: { code: "卷 肆", title: "萬象法則 ・ 全屬性圖鑑", page: "肆", watermark: "萬象錄" },
-    stories: { code: "卷 伍", title: "奇譚傳記 ・ 劇情文庫", page: "伍", watermark: "奇譚傳" },
-    gallery: { code: "卷 陸", title: "丹青畫卷 ・ 角色形象立繪", page: "陸", watermark: "丹青閣" },
-    others: { code: "卷 柒", title: "百器星盤 ・ 關係圖與擴充系統", page: "柒", watermark: "星盤錄" }
-  };
-
   function updatePgrSectionHud(tabName) {
-    const isAncient = getActiveStyleMode() === "ancient";
-    const isAncDay = (localStorage.getItem("arelita_ancient_palette") || "night") === "day";
-    const table = isAncient ? ANCIENT_TAB_TELEMETRY : PGR_TAB_TELEMETRY;
-    const meta = table[tabName] || table.home;
+    const meta = PGR_TAB_TELEMETRY[tabName] || PGR_TAB_TELEMETRY.home;
     const evL = document.getElementById("pgrEventLeft");
     const evR = document.getElementById("pgrEventRight");
     const titleEl = document.getElementById("pgrSectionTitle");
@@ -4184,18 +3996,8 @@
     const wmEl = document.getElementById("pgrBgWatermark");
     if (evL) evL.textContent = meta.code;
     if (evR) evR.textContent = meta.code;
-    if (titleEl) {
-      if (isAncient && tabName === "home") {
-        titleEl.textContent = isAncDay ? "晴晝長安 ・ 五界藏書總覽" : "燈火長安 ・ 五界藏書總覽";
-      } else {
-        titleEl.textContent = meta.title;
-      }
-    }
-    if (pageEl) {
-      pageEl.innerHTML = isAncient
-        ? `卷帙 - <strong>${meta.page}</strong> / 柒`
-        : `PAGE - <strong>${meta.page}</strong> / 07`;
-    }
+    if (titleEl) titleEl.textContent = meta.title;
+    if (pageEl) pageEl.innerHTML = `PAGE - <strong>${meta.page}</strong> / 07`;
     if (wmEl) wmEl.textContent = meta.watermark;
 
     document.querySelectorAll(".pgr-rail-item[data-pgr-tab]").forEach((btn) => {
@@ -4212,7 +4014,7 @@
     });
   }
 
-  // ==================== OPENING INTRO SPLASH (TECH BLAST-GATES & ANCIENT SLIDING DOORS 拉門) ====================
+  // ==================== OPENING INTRO SPLASH (TECH BLAST-GATES) ====================
   const INTRO_THEME_CONFIGS = {
     pgr: {
       badge: "⚔️ ARELITA TACTICAL TERMINAL // 黑紅戰術終端",
@@ -4284,55 +4086,6 @@
     return false;
   }
 
-  function playAncientDoorSlideSfx() {
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      if (!bgmSystem.ctx) bgmSystem.ctx = new AudioCtx();
-      const ctx = bgmSystem.ctx;
-      if (ctx.state === "suspended") ctx.resume().catch(() => {});
-      const now = ctx.currentTime;
-
-      // Soft wooden sliding rail friction + warm pentatonic guzheng/chime resonance
-      const bufferSize = Math.floor(ctx.sampleRate * 0.9);
-      const noiseBuf = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = noiseBuf.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.42));
-      }
-      const noiseSrc = ctx.createBufferSource();
-      noiseSrc.buffer = noiseBuf;
-      const filter = ctx.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.frequency.setValueAtTime(240, now);
-      filter.frequency.linearRampToValueAtTime(165, now + 0.85);
-      filter.Q.value = 3.2;
-      const nGain = ctx.createGain();
-      nGain.gain.setValueAtTime(0.001, now);
-      nGain.gain.linearRampToValueAtTime(0.08, now + 0.08);
-      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.88);
-      noiseSrc.connect(filter);
-      filter.connect(nGain);
-      nGain.connect(ctx.destination);
-      noiseSrc.start(now);
-
-      // Gentle pentatonic harmonics (D4 - A4 - E5)
-      [293.66, 440.0, 659.25].forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, now + idx * 0.09);
-        g.gain.setValueAtTime(0.0001, now + idx * 0.09);
-        g.gain.linearRampToValueAtTime(0.035 / (idx + 1), now + idx * 0.09 + 0.03);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 1.15);
-        osc.connect(g);
-        g.connect(ctx.destination);
-        osc.start(now + idx * 0.09);
-        osc.stop(now + idx * 0.09 + 1.2);
-      });
-    } catch (e) {}
-  }
-
   let activeIntroCleanup = null;
 
   function runIntroSplash(options = {}) {
@@ -4348,12 +4101,6 @@
     const hexStreamEl = document.getElementById("introHexStream");
     const nodeChips = splash ? Array.from(splash.querySelectorAll("[data-intro-node]")) : [];
 
-    // Dedicated Ancient Sliding Door Plaque Elements
-    const ancBar = document.getElementById("ancientIntroBar");
-    const ancPctEl = document.getElementById("ancientIntroPct");
-    const ancStatusEl = document.getElementById("ancientIntroStatus");
-    const ancNodes = splash ? Array.from(splash.querySelectorAll("[data-ancient-node]")) : [];
-
     if (!splash) {
       document.body.classList.remove("is-loading");
       document.body.classList.add("is-loaded");
@@ -4365,19 +4112,15 @@
       activeIntroCleanup = null;
     }
 
-    const currentTheme = getActiveStyleMode();
-    const isAncient = currentTheme === "ancient";
     const cfg = INTRO_THEME_CONFIGS.pgr;
     const ARC_CIRCUMFERENCE = 628.3;
 
-    splash.setAttribute("data-intro-theme", isAncient ? "ancient" : "pgr");
-    if (!isAncient) {
-      if (badgeEl) badgeEl.textContent = "SYNC RATIO";
-      if (kickerEl) kickerEl.textContent = "M.I.N.D. BEACON // SYNCHRONIZING WORLD ARCHIVE";
-      if (subtitleEl) subtitleEl.innerHTML = "A R E L I T A &nbsp; // &nbsp; W O R L D &nbsp; A R C H I V E";
-      if (telemetryEl) {
-        telemetryEl.textContent = "SYS.SIGNAL // LINK 100% STABLE";
-      }
+    splash.setAttribute("data-intro-theme", "pgr");
+    if (badgeEl) badgeEl.textContent = "SYNC RATIO";
+    if (kickerEl) kickerEl.textContent = "M.I.N.D. BEACON // SYNCHRONIZING WORLD ARCHIVE";
+    if (subtitleEl) subtitleEl.innerHTML = "A R E L I T A &nbsp; // &nbsp; W O R L D &nbsp; A R C H I V E";
+    if (telemetryEl) {
+      telemetryEl.textContent = "SYS.SIGNAL // LINK 100% STABLE";
     }
 
     document.body.classList.add("intro-active");
@@ -4388,23 +4131,17 @@
       "is-ready",
       "is-charging",
       "is-slash-1",
-      "is-slash-2",
-      "is-ancient-unlatching",
-      "is-ancient-sliding"
+      "is-slash-2"
     );
     if (bar) bar.style.transform = "scaleX(0)";
-    if (ancBar) ancBar.style.transform = "scaleX(0)";
     if (arcEl) arcEl.style.strokeDashoffset = String(ARC_CIRCUMFERENCE);
     if (pctEl) pctEl.innerHTML = `00<span class="pct-unit">%</span>`;
-    if (ancPctEl) ancPctEl.textContent = "卷帙展讀 00%";
     nodeChips.forEach((chip) => chip.classList.remove("is-locked"));
-    ancNodes.forEach((tag) => tag.classList.remove("is-locked"));
 
-    const stage1Text = isAncient ? `正在點亮臨川宮燈與展讀 ${characters.length} 卷人物譜...` : cfg.stage1(characters.length);
-    const stage2Text = isAncient ? `正在校勘五界輿圖與 ${stories.length} 章傳記卷軸...` : cfg.stage2(stories.length);
-    const stage3Text = isAncient ? "門扉已備 ・ 輕觸推開雕花拉門" : "ACCESS GRANTED // 點擊任意處進入終端";
+    const stage1Text = cfg.stage1(characters.length);
+    const stage2Text = cfg.stage2(stories.length);
+    const stage3Text = "ACCESS GRANTED // 點擊任意處進入終端";
     if (statusEl) statusEl.textContent = stage1Text;
-    if (ancStatusEl) ancStatusEl.textContent = stage1Text;
 
     slashSfxPlayed = false;
     let finished = false;
@@ -4436,52 +4173,14 @@
       primeBgmAudio();
 
       if (bar) bar.style.transform = "scaleX(1)";
-      if (ancBar) ancBar.style.transform = "scaleX(1)";
       if (arcEl) arcEl.style.strokeDashoffset = "0";
       if (pctEl) pctEl.innerHTML = `100<span class="pct-unit">%</span>`;
-      if (ancPctEl) ancPctEl.textContent = "卷帙展讀 100%";
       nodeChips.forEach((chip) => chip.classList.add("is-locked"));
-      ancNodes.forEach((tag) => tag.classList.add("is-locked"));
 
       splash.classList.remove("is-ready");
       splash.classList.add("is-unlocked");
       document.body.classList.remove("is-loading");
       document.body.classList.add("is-loaded");
-
-      if (isAncient) {
-        if (ancStatusEl) ancStatusEl.textContent = "雕花木門緩緩開啟 ・ 歡迎步入五界藏書閣";
-
-        // Start 望明月 music right as the wooden sliding doors unlatch & slide open!
-        splash.classList.add("is-ancient-unlatching", "is-exiting");
-        playAncientDoorSlideSfx();
-        autoStartBgmAfterIntro();
-
-        stageTimers.push(
-          setTimeout(() => {
-            splash.classList.add("is-ancient-sliding");
-          }, 180)
-        );
-
-        removeTimerId = setTimeout(() => {
-          splash.classList.add("is-removed");
-          splash.classList.remove("is-ancient-unlatching", "is-ancient-sliding");
-          document.body.classList.remove("intro-active");
-          autoStartBgmAfterIntro();
-          if (typeof window !== "undefined") {
-            const prewarmRoster = () => {
-              if (!state.renderedTabs.has("characters")) {
-                ensureTabRendered("characters");
-              }
-            };
-            if ("requestIdleCallback" in window) {
-              requestIdleCallback(prewarmRoster, { timeout: 1200 });
-            } else {
-              setTimeout(prewarmRoster, 200);
-            }
-          }
-        }, 1520);
-        return;
-      }
 
       if (statusEl) statusEl.textContent = "DIMENSION CLEAVE // 空間裝甲斬裂中";
       if (badgeEl) badgeEl.textContent = "BLADE LOCK";
@@ -4533,7 +4232,6 @@
       const pct = Math.max(0, Math.min(100, Math.round(eased * 100)));
 
       if (bar) bar.style.transform = `scaleX(${eased.toFixed(4)})`;
-      if (ancBar) ancBar.style.transform = `scaleX(${eased.toFixed(4)})`;
       if (arcEl) {
         const offset = ARC_CIRCUMFERENCE * (1 - eased);
         arcEl.style.strokeDashoffset = offset.toFixed(2);
@@ -4545,10 +4243,7 @@
         if (pctEl) {
           pctEl.innerHTML = `${numStr}<span class="pct-unit">%</span>`;
         }
-        if (ancPctEl) {
-          ancPctEl.textContent = `卷帙展讀 ${numStr}%`;
-        }
-        if (hexStreamEl && !isAncient) {
+        if (hexStreamEl) {
           const hexVal = Math.floor(eased * 0xffffff)
             .toString(16)
             .toUpperCase()
@@ -4563,12 +4258,6 @@
             chip.classList.add("is-locked");
           }
         });
-        ancNodes.forEach((tag, idx) => {
-          const threshold = (idx + 1) * 22;
-          if (pct >= threshold && !tag.classList.contains("is-locked")) {
-            tag.classList.add("is-locked");
-          }
-        });
       }
 
       const currentStage = pct < 42 ? 1 : pct < 86 ? 2 : 3;
@@ -4576,7 +4265,6 @@
         lastStage = currentStage;
         const nextStageTxt = currentStage === 1 ? stage1Text : currentStage === 2 ? stage2Text : stage3Text;
         if (statusEl) statusEl.textContent = nextStageTxt;
-        if (ancStatusEl) ancStatusEl.textContent = nextStageTxt;
       }
 
       if (rawProgress < 1) {
@@ -4584,25 +4272,18 @@
       } else {
         // Reached 100%
         if (bar) bar.style.transform = "scaleX(1)";
-        if (ancBar) ancBar.style.transform = "scaleX(1)";
         if (arcEl) arcEl.style.strokeDashoffset = "0";
         if (pctEl) pctEl.innerHTML = `100<span class="pct-unit">%</span>`;
-        if (ancPctEl) ancPctEl.textContent = "卷帙展讀 100%";
         nodeChips.forEach((chip) => chip.classList.add("is-locked"));
-        ancNodes.forEach((tag) => tag.classList.add("is-locked"));
 
         if (userInteracted || isAudioUnlocked()) {
           finishIntro();
         } else {
           waitingForClickAt100 = true;
           splash.classList.add("is-ready");
-          if (isAncient) {
-            if (ancStatusEl) ancStatusEl.textContent = "門扉已備 ・ 輕觸任意處推開雕花拉門";
-          } else {
-            if (statusEl) statusEl.textContent = "ACCESS GRANTED // 點擊任意處進入終端";
-            if (badgeEl) badgeEl.textContent = "LINK START";
-            if (hexStreamEl) hexStreamEl.textContent = "MEM.ADDR 0xFFFFFF // VERIFIED";
-          }
+          if (statusEl) statusEl.textContent = "ACCESS GRANTED // 點擊任意處進入終端";
+          if (badgeEl) badgeEl.textContent = "LINK START";
+          if (hexStreamEl) hexStreamEl.textContent = "MEM.ADDR 0xFFFFFF // VERIFIED";
 
           failsafeTimerId = setTimeout(() => {
             if (!finished) finishIntro();
@@ -4654,10 +4335,6 @@
     if (skipBtn) {
       skipBtn.addEventListener("click", onSkipClick);
     }
-    const ancSkipBtn = document.getElementById("ancientSkipBtn");
-    if (ancSkipBtn) {
-      ancSkipBtn.addEventListener("click", onSkipClick);
-    }
 
     rafId = requestAnimationFrame(tick);
 
@@ -4674,9 +4351,6 @@
       splash.removeEventListener("click", onSplashClick);
       if (skipBtn) {
         skipBtn.removeEventListener("click", onSkipClick);
-      }
-      if (ancSkipBtn) {
-        ancSkipBtn.removeEventListener("click", onSkipClick);
       }
     };
   }

@@ -2514,17 +2514,11 @@
   }
 
   function applyCompareTheme() {
-    const rawMode = localStorage.getItem("arelita_style_mode") || "ancient";
-    const styleMode = rawMode === "ancient" ? "ancient" : "tech";
     compareState.theme = "pgr";
     document.documentElement.setAttribute("data-theme", "pgr");
-    document.documentElement.setAttribute("data-style", styleMode);
-    if (styleMode === "tech") {
-      document.documentElement.setAttribute("data-pgr-palette", localStorage.getItem("arelita_pgr_palette") || "blue");
-    } else {
-      document.documentElement.removeAttribute("data-pgr-palette");
-      document.documentElement.setAttribute("data-ancient-palette", localStorage.getItem("arelita_ancient_palette") || "day");
-    }
+    document.documentElement.removeAttribute("data-style");
+    document.documentElement.removeAttribute("data-ancient-palette");
+    document.documentElement.setAttribute("data-pgr-palette", localStorage.getItem("arelita_pgr_palette") || "blue");
   }
 
   function initHeaderActions() {

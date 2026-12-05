@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="zh-Hant" data-theme="pgr" data-style="ancient" data-ancient-palette="night">
+<html lang="zh-Hant" data-theme="pgr">
 
 <head>
     <meta charset="UTF-8" />
@@ -15,25 +15,15 @@
     <script>
         (function () {
             try {
-                const rawMode = localStorage.getItem("arelita_style_mode") || "ancient";
-                const styleMode = rawMode === "ancient" ? "ancient" : "tech";
                 document.documentElement.setAttribute("data-theme", "pgr");
-                document.documentElement.setAttribute("data-style", styleMode);
-                if (styleMode === "tech") {
-                    const pal = localStorage.getItem("arelita_pgr_palette") || "blue";
-                    document.documentElement.setAttribute("data-pgr-palette", pal);
-                } else {
-                    document.documentElement.removeAttribute("data-pgr-palette");
-                }
-                const ancPal = localStorage.getItem("arelita_ancient_palette") || "night";
-                document.documentElement.setAttribute("data-ancient-palette", ancPal);
+                const pal = localStorage.getItem("arelita_pgr_palette") || "blue";
+                document.documentElement.setAttribute("data-pgr-palette", pal);
             } catch (e) { }
         })();
     </script>
-    <link rel="stylesheet" href="assets/styles.css?v=20261129_v5" />
+    <link rel="stylesheet" href="assets/styles.css?v=20261205" />
     <link rel="stylesheet" href="assets/relations.css?v=20261128_rwd" />
-    <link rel="stylesheet" href="assets/pgr-theme.css?v=20261129_v5" />
-    <link rel="stylesheet" href="assets/ancient-theme.css?v=20261129_v5" />
+    <link rel="stylesheet" href="assets/pgr-theme.css?v=20261205" />
 </head>
 
 <body class="compare-page-body rel-body">

@@ -1,45 +1,21 @@
 ﻿<!DOCTYPE html>
-<html lang="zh-Hant" data-theme="pgr" data-style="ancient">
+<html lang="zh-Hant" data-theme="pgr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>角色立繪高解析度檢視器｜亞雷利塔 ARELITA</title>
+  <title>角色立繪高解析度檢視器｜亞雷利塔 ARELITA 戰術終端</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261124_pgr" />
   <link rel="shortcut icon" href="assets/favicon.svg?v=20261124_pgr" />
   <script>
     (function () {
       try {
-        const rawMode = localStorage.getItem("arelita_style_mode") || "ancient";
-        const styleMode = rawMode === "ancient" ? "ancient" : "tech";
         document.documentElement.setAttribute("data-theme", "pgr");
-        document.documentElement.setAttribute("data-style", styleMode);
-        if (styleMode === "tech") {
-          const pal = localStorage.getItem("arelita_pgr_palette") || "blue";
-          document.documentElement.setAttribute("data-pgr-palette", pal);
-        } else {
-          document.documentElement.removeAttribute("data-pgr-palette");
-          document.documentElement.setAttribute("data-ancient-palette", localStorage.getItem("arelita_ancient_palette") || "day");
-        }
+        const pal = localStorage.getItem("arelita_pgr_palette") || "blue";
+        document.documentElement.setAttribute("data-pgr-palette", pal);
       } catch (e) {}
     })();
   </script>
   <style>
-    html[data-style="ancient"],
-    html[data-style="ancient"] body.bg-dark,
-    html[data-style="ancient"] body.bg-checker {
-      --bg-canvas: #070d18;
-      --bg-toolbar: rgba(10, 17, 30, 0.98);
-      --border-color: rgba(229, 185, 98, 0.65);
-      --accent-crimson: #e5b962;
-      --accent-crimson-soft: rgba(229, 185, 98, 0.18);
-    }
-    html[data-style="ancient"][data-ancient-palette="day"],
-    html[data-style="ancient"][data-ancient-palette="day"] body.bg-dark {
-      --bg-canvas: #efe3cc;
-      --bg-toolbar: rgba(18, 12, 8, 0.96);
-      --border-color: rgba(184, 45, 32, 0.72);
-      --accent-crimson: #e5b962;
-    }
     :root,
     body.bg-dark,
     body.bg-checker {
