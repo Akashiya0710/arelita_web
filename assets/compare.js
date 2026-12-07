@@ -290,7 +290,7 @@
     "神龍之風": { style: "background:linear-gradient(135deg,#064e3b 0%,#059669 52%,#0d9488 100%);border-color:#fde047;color:#fef08a;box-shadow:0 0 10px rgba(253,224,71,0.38);", icon: "🐉", isSupreme: true },
 
     // 四、雷電屬性（7 種）
-    "雷": { style: "background:linear-gradient(135deg,#072540 0%,#0369a1 42%,#0284c7 70%,#ca8a04 90%,#facc15 100%);border-color:#facc15;color:#fefce8;box-shadow:0 0 9px rgba(250,204,21,0.5),0 0 4px rgba(56,189,248,0.45);", icon: "⚡" },
+    "雷": { style: "background:linear-gradient(135deg,#072540 0%,#0369a1 48%,#0284c7 80%,#38bdf8 100%);border-color:#38bdf8;color:#e0f2fe;box-shadow:0 0 9px rgba(56,189,248,0.55);", icon: "⚡" },
     "紫電": { style: "background:linear-gradient(135deg,#4c1d95,#7e22ce 55%,#a21caf);border-color:#e879f9;color:#fae8ff;", icon: "⚡" },
     "白雷": { style: "background:linear-gradient(135deg,#475569,#ca8a04 55%,#eab308);border-color:#ffffff;color:#fefce8;box-shadow:0 0 8px rgba(254,240,138,0.32);", icon: "⚡", isSupreme: true },
     "銀雷": { style: "background:linear-gradient(135deg,#334155,#6d28d9);border-color:#e2e8f0;color:#f8fafc;" },
@@ -504,7 +504,7 @@
   function getPortraitUrl(imgPath) {
     if (!imgPath) return "";
     const mapped = String(imgPath).replace(/^亞雷利塔角色形象[\/\\]/, "assets/portraits/");
-    return /(雷風|烈火|久我_道真|柔_芸|盧克斯|矢野_海翔|鹿苑寺_照寺|雷格納_尼達羅斯|淺野_歆音|倷德|巴哈姆特)/.test(mapped) ? `${mapped}?v=20261205` : mapped;
+    return /(雷風|烈火|久我_道真|柔_芸|盧克斯|矢野_海翔|鹿苑寺_照寺|雷格納_尼達羅斯|淺野_歆音|倷德|巴哈姆特|賽西斯_詹納瓦茲|白雪_悠)/.test(mapped) ? `${mapped}?v=20261208` : mapped;
   }
 
   // ==================== DUAL-WINDOW COMPARISON STATE ====================
