@@ -1151,7 +1151,7 @@
                     <div class="portrait-corner bl"></div>
                     <div class="portrait-corner br"></div>
                     <div class="portrait-scanline" aria-hidden="true"></div>
-                    <img src="${esc(portraitSrc)}" alt="${esc(c.name)} 角色形象圖" loading="lazy" decoding="async" />
+                    <img src="${esc(portraitSrc)}" alt="${esc(c.name)} 角色形象圖" loading="${isModal ? "eager" : "lazy"}" decoding="async" />
                     <span class="portrait-zoom-hint">🔍 高解析立繪檢視 ↗</span>
                   </div>
                   <div class="portrait-caption-bar">
@@ -1610,7 +1610,7 @@
       const dt = Math.min(80, Math.max(0, nowTs - lastTickTs));
       lastTickTs = nowTs;
 
-      if (document.hidden || document.body.classList.contains("intro-active")) {
+      if (document.hidden || document.body.classList.contains("intro-active") || document.body.classList.contains("modal-open")) {
         requestAnimationFrame(animateHomeStage);
         return;
       }
@@ -3136,26 +3136,25 @@
   function openCharacterModal(charId) {
     const c = characters.find((item) => item.id === charId);
     if (!c) return;
-    if (c.image && pgrConstructList.length) {
-      const spIdx = pgrConstructList.findIndex((item) => item.id === c.id);
-      if (spIdx >= 0 && spIdx !== pgrConstructIdx) {
-        renderPgrConstructSpotlight(spIdx);
-      }
-    }
     const modal = document.getElementById("characterModal");
     const body = document.getElementById("modalBodyContent");
     const topTitle = document.getElementById("modalTopBarTitle");
     if (topTitle) {
       topTitle.textContent = `DOSSIER // ${c.name.replace(/~~/g, "")}`;
     }
+    // Build & bind modal DOM while still hidden to avoid partial repaints or forced reflows
     body.innerHTML = renderCharacterShowcaseCard(c, true);
+    bindCharacterCardInteractions(body);
+
     modal.style.zIndex = "99999";
     modal.classList.remove("hidden");
     modal.setAttribute("aria-hidden", "false");
-    const dialog = modal.querySelector(".modal-dialog");
-    if (dialog) dialog.scrollTop = 0;
     updateBodyModalState();
-    bindCharacterCardInteractions(body);
+
+    const dialog = modal.querySelector(".modal-dialog");
+    if (dialog) {
+      dialog.scrollTop = 0;
+    }
   }
 
   function closeCharacterModal() {

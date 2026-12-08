@@ -2300,7 +2300,7 @@ del.strikethrough-text {
   position: fixed;
   inset: 0;
   z-index: 600;
-  background: radial-gradient(circle at 50% 35%, rgba(14, 19, 30, 0.88), rgba(4, 6, 11, 0.94));
+  background: rgba(5, 7, 12, 0.9);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2319,8 +2319,19 @@ del.strikethrough-text {
   overscroll-behavior: contain;
   position: relative;
   box-shadow: var(--shadow-modal);
-  contain: content;
-  animation: floatCardIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  contain: layout style paint;
+  animation: modalFadeIn 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .modal-dialog .char-showcase-card {
@@ -9857,8 +9868,7 @@ body.compare-page-body {
 .tl-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(8px);
+  background: rgba(4, 6, 12, 0.86);
   z-index: 9999;
   display: flex;
   align-items: center;

@@ -6097,13 +6097,22 @@ html[data-pgr-palette="blue"] .portrait-zoom-hint {
   border-color: #00f0ff !important;
 }
 
-/* --- 18.13 PGR Character Detail Modal & Lightbox Elevation & Close Button Fix --- */
+/* --- 18.13 PGR Character Detail Modal & Lightbox Elevation & 60fps Compositor Optimization --- */
 html[data-theme="pgr"] .modal-backdrop,
 html[data-theme="pgr"] .lightbox-backdrop {
   z-index: 99999 !important;
-  background: radial-gradient(circle at 50% 35%, rgba(12, 15, 24, 0.92), rgba(4, 5, 9, 0.97)) !important;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(5, 7, 12, 0.9) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  contain: layout style paint;
+}
+
+html[data-theme="pgr"] body.modal-open {
+  overflow: hidden;
+}
+
+html[data-theme="pgr"] body.modal-open .main-container * {
+  animation-play-state: paused !important;
 }
 
 html[data-theme="pgr"] body.modal-open::before,
@@ -6119,12 +6128,52 @@ html[data-theme="pgr"] .modal-dialog {
   background: #0c0e14 !important;
   border: 1px solid rgba(255, 42, 50, 0.65) !important;
   border-radius: 0 !important;
-  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.95), 0 0 28px rgba(224, 26, 34, 0.28) !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.9) !important;
+  contain: layout style paint;
+  transform: translateZ(0);
+  will-change: transform, opacity;
 }
 
 html[data-pgr-palette="blue"] .modal-dialog {
   border-color: rgba(0, 240, 255, 0.65) !important;
-  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.95), 0 0 28px rgba(0, 210, 255, 0.28) !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.9) !important;
+}
+
+/* Strip offscreen content-visibility, heavy outer clip-path, and repeating dot-matrix inside modal for locked 60/120fps open & scroll */
+html[data-theme="pgr"] .modal-dialog .char-showcase-card {
+  content-visibility: visible !important;
+  contain-intrinsic-size: auto !important;
+  clip-path: none !important;
+  background: #0d1018 !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="pgr"] .modal-dialog .char-showcase-card::before {
+  display: none !important;
+}
+
+html[data-theme="pgr"] .modal-dialog .char-portrait-aside {
+  background: linear-gradient(180deg, #10131c 0%, #090b10 100%) !important;
+  background-image: linear-gradient(180deg, #10131c 0%, #090b10 100%) !important;
+}
+
+html[data-theme="pgr"] .modal-dialog .portrait-sticky-box {
+  top: 72px;
+  transform: translateZ(0);
+}
+
+html[data-theme="pgr"] .modal-dialog .char-showcase-card:hover .pgr-card-bracket {
+  filter: none !important;
+}
+
+html[data-theme="pgr"] .modal-dialog .trait-item,
+html[data-theme="pgr"] .modal-dialog .identity-pill,
+html[data-theme="pgr"] .modal-dialog .char-epithet,
+html[data-theme="pgr"] .modal-dialog .badge-power {
+  clip-path: none !important;
+  box-shadow: none !important;
 }
 
 html[data-theme="pgr"] .modal-top-bar {
@@ -6138,9 +6187,10 @@ html[data-theme="pgr"] .modal-top-bar {
   justify-content: space-between !important;
   gap: 10px !important;
   padding: 10px 14px !important;
-  background: rgba(12, 14, 20, 0.98) !important;
+  background: #0c0e14 !important;
   border-bottom: 2px solid #e01a22 !important;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.78) !important;
+  transform: translateZ(0);
 }
 
 html[data-pgr-palette="blue"] .modal-top-bar {
