@@ -204,7 +204,7 @@
   function getPortraitUrl(imgPath) {
     if (!imgPath) return "";
     const mapped = String(imgPath).replace(/^亞雷利塔角色(形象|立繪)[\/\\]/, "assets/portraits/");
-    return /(雷風|烈火|久我_道真|柔_芸|盧克斯|矢野_海翔|鹿苑寺_照寺|雷格納_尼達羅斯|淺野_歆音|倷德|巴哈姆特|賽西斯_詹納瓦茲|白雪_悠)/.test(mapped) ? `${mapped}?v=20261208_v2` : mapped;
+    return /(雷風|烈火|久我_道真|柔_芸|盧克斯|矢野_海翔|鹿苑寺_照寺|雷格納_尼達羅斯|淺野_歆音|倷德|巴哈姆特|賽西斯_詹納瓦茲|白雪_悠|雅希棋_艾比斯|趙_望月|阿撒托斯)/.test(mapped) ? `${mapped}?v=20261209` : mapped;
   }
 
   function computePowerRank(rawPower) {
