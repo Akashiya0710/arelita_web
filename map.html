@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="pgr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>亞雷利塔・現界 3D FUI 全息地形網格｜ARELITA FUI GRID CARTOGRAPHY</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261124_pgr" />
+  <link rel="shortcut icon" href="assets/favicon.svg?v=20261124_pgr" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    (function () {
+      try {
+        document.documentElement.setAttribute("data-theme", "pgr");
+        var params = new URLSearchParams(window.location.search);
+        var q = params.get("palette") || params.get("theme");
+        var stored = localStorage.getItem("arelita_pgr_palette") || "blue";
+        var rawPal = (q === "blue" || q === "red" || q === "crimson") ? q : stored;
+        var pal = (rawPal === "red" || rawPal === "crimson") ? "red" : "blue";
+        document.documentElement.setAttribute("data-pgr-palette", pal);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/map.css?v=20261215_v2" />
+</head>
+<body class="holo-map-body">
+  <div class="holo-bg-watermark" id="holoBgWatermark" aria-hidden="true">ARELITA // FUI GRID</div>
+
+  <header class="holo-header">
+    <a href="index.html" class="holo-brand" title="返回亞雷利塔主檔案庫">
+      <div class="holo-brand-badge">◈</div>
+      <div class="holo-brand-text">
+        <div class="holo-brand-main">ARELITA // FUI GRID</div>
+        <div class="holo-brand-sub">3D TOPOGRAPHIC WIREFRAME CARTOGRAPHY OS</div>
+      </div>
+    </a>
+
+    <nav class="holo-sector-tabs" aria-label="地圖戰區切換">
+      <button type="button" class="sector-tab-btn active" data-sector="world">
+        <span class="tab-idx">00</span>
+        <span>現界全景 WORLD</span>
+      </button>
+      <button type="button" class="sector-tab-btn" data-sector="aelria">
+        <span class="tab-idx">01</span>
+        <span>艾爾利亞大陸</span>
+      </button>
+      <button type="button" class="sector-tab-btn" data-sector="balofil">
+        <span class="tab-idx">02</span>
+        <span>巴洛菲爾大陸</span>
+      </button>
+      <button type="button" class="sector-tab-btn" data-sector="elmant">
+        <span class="tab-idx">03</span>
+        <span>埃爾曼特大陸</span>
+      </button>
+    </nav>
+
+    <div class="holo-header-right">
+      <div class="palette-switcher" role="group" aria-label="切換全息色系版本">
+        <button type="button" class="pal-opt-btn active" data-set-palette="blue" title="切換至戰術湛藍全息版（快捷鍵 B）">
+          <span class="pal-dot blue"></span>
+          <span>AZURE BLUE</span>
+        </button>
+        <button type="button" class="pal-opt-btn" data-set-palette="red" title="切換至戰術緋紅全息版（快捷鍵 R）">
+          <span class="pal-dot red"></span>
+          <span>CRIMSON RED</span>
+        </button>
+      </div>
+
+      <div class="holo-nav-links">
+        <a href="index.html" class="holo-nav-pill primary" title="返回亞雷利塔主檔案庫">🏛️ 主頁</a>
+        <a href="compare.html" class="holo-nav-pill" title="角色能力對比">⚖️ 對比</a>
+        <a href="tierlist.html" class="holo-nav-pill" title="戰力排行榜">🏆 排行</a>
+        <a href="summon.html" class="holo-nav-pill" title="召喚模擬器">✨ 召喚</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="holo-workspace">
+    <aside class="holo-left-panel" id="holoLeftPanel" aria-label="圖層控制與戰區檢索">
+      <div class="panel-sec-header">
+        <div>
+          <div class="panel-kicker">
+            <span class="pulse-led"></span>
+            <span>FUI GRID MATRIX // 圖層控制</span>
+          </div>
+          <div class="panel-title">3D 拓撲網格與領土索引</div>
+        </div>
+      </div>
+
+      <div class="layer-control-grid">
+        <button type="button" class="layer-toggle-btn active" data-layer="view3d" title="切換 3D 地形起伏網格／2D 俯視模式（快捷鍵 V）">
+          <span>🛸 投影維度</span>
+          <span class="lt-state">3D</span>
+        </button>
+        <button type="button" class="layer-toggle-btn active" data-layer="borders" title="開關國土邊界輪廓線">
+          <span>📐 國界輪廓</span>
+          <span class="lt-state">ON</span>
+        </button>
+        <button type="button" class="layer-toggle-btn active" data-layer="fiducials" title="開關背景 ＋ 基準十字網格">
+          <span>✚ 基準十字</span>
+          <span class="lt-state">ON</span>
+        </button>
+        <button type="button" class="layer-toggle-btn active" data-layer="labels" title="開關 3D 浮空座標與地名標註">
+          <span>🏷️ 浮空標註</span>
+          <span class="lt-state">ON</span>
+        </button>
+        <button type="button" class="layer-toggle-btn active" data-layer="routes" title="開關現界 3D 拋物外交航線">
+          <span>⚡ 外交航線</span>
+          <span class="lt-state">ON</span>
+        </button>
+        <button type="button" class="layer-toggle-btn" data-layer="oceanGrid" title="開關海平面全息參考底網">
+          <span>🌐 海面底網</span>
+          <span class="lt-state">OFF</span>
+        </button>
+      </div>
+
+      <div class="panel-search-box">
+        <div class="panel-search-inner">
+          <span>⌕</span>
+          <input type="search" id="territorySearchInput" placeholder="搜尋國家、遺址、虛域或領導者..." autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="territory-list" id="territoryList"></div>
+    </aside>
+
+    <section class="holo-stage-wrap" aria-label="互動式 3D FUI 地形星圖視窗">
+      <div class="stage-bracket tl" aria-hidden="true"></div>
+      <div class="stage-bracket tr" aria-hidden="true"></div>
+      <div class="stage-bracket bl" aria-hidden="true"></div>
+      <div class="stage-bracket br" aria-hidden="true"></div>
+
+      <div class="holo-scan-beam" aria-hidden="true"></div>
+      <div class="holo-crt-overlay" aria-hidden="true"></div>
+
+      <div class="stage-top-hud">
+        <div class="stage-hud-cluster">
+          <button type="button" class="stage-tool-btn" id="btnToggleLeftPanel" title="收合／展開左側戰區與圖層面板">☰ 圖層</button>
+          <div class="hud-chip-box">
+            <div class="hud-sector-code" id="hudSectorCode">SECTOR 00 // ORBITAL FUI TERRAIN MESH</div>
+            <div class="hud-sector-title">
+              <span id="hudSectorTitle">現界全景星圖</span>
+              <span class="hud-sector-en" id="hudSectorEn">MORTAL REALM — 3D TOPOGRAPHIC WIREFRAME</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-hud-cluster">
+          <button type="button" class="stage-tool-btn" id="btnToggleDragTool" title="切換左鍵拖曳模式：平移視角／3D旋轉（右鍵或按住Shift皆可直接旋轉）">✋ 拖曳：平移視角</button>
+          <button type="button" class="stage-tool-btn active" id="btnTop3D" title="切換 3D 地形網格／2D 俯視（快捷鍵 V）">🛸 3D地形網格</button>
+          <button type="button" class="stage-tool-btn" id="btnAutoOrbit" title="開啟或關閉 3D 緩慢自動旋轉展示（快捷鍵 O）">⟳ 自動緩旋</button>
+          <button type="button" class="stage-tool-btn" id="btnExportPng" title="匯出當前視角之 2400×1680 高解析 FUI 地形圖 PNG">📸 匯出高清圖</button>
+          <button type="button" class="stage-tool-btn" id="btnToggleRightPanel" title="收合／展開右側戰術情報檔案">📖 情報</button>
+        </div>
+      </div>
+
+      <div class="holo-viewport" id="holoViewport">
+        <canvas id="holoMapCanvas" aria-label="亞雷利塔 3D FUI 全息線框地形地圖"></canvas>
+        <div class="holo-tooltip hidden" id="holoTooltip"></div>
+      </div>
+
+      <div class="stage-bottom-hud">
+        <div class="telemetry-readout">
+          <span>LAT <strong id="coordLat">00.00°N</strong></span>
+          <span>LON <strong id="coordLon">00.00°E</strong></span>
+          <span>ZOOM <strong id="zoomReadout">100%</strong></span>
+          <span>CAM <strong id="modeReadout">PITCH 42° // YAW 0°</strong></span>
+        </div>
+
+        <div class="zoom-control-bar">
+          <button type="button" class="zoom-btn" id="btnZoomIn" title="放大視角">＋</button>
+          <button type="button" class="zoom-btn" id="btnZoomOut" title="縮小視角">－</button>
+          <button type="button" class="zoom-btn wide" id="btnZoomReset" title="重置視角與旋轉角（快捷鍵 0）">◎ RESET</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="holo-right-panel" id="holoRightPanel" aria-label="領土戰術情報檔案">
+      <div class="panel-sec-header">
+        <div>
+          <div class="panel-kicker">
+            <span class="pulse-led"></span>
+            <span>TACTICAL DOSSIER // 戰區情報</span>
+          </div>
+          <div class="panel-title">主權設定與地理簡報</div>
+        </div>
+      </div>
+      <div class="dossier-scroll" id="dossierScroll"></div>
+    </aside>
+  </main>
+
+  <footer class="holo-bottom-hud" aria-hidden="true">
+    <div class="hb-left">
+      <span class="hb-accent">▶ ▶ ▶</span>
+      <span>ARELITA FORCE // 3D FUI GRID TOPOGRAPHIC SYSTEM</span>
+      <div class="hb-line"></div>
+    </div>
+    <div class="hb-center">
+      <span class="hb-caution">▽ FUI TERRAIN MESH ONLINE</span>
+      <span class="hb-accent" id="bottomPaletteLabel">AZURE FUI GRID // BLUE EDITION</span>
+    </div>
+    <div class="hb-right">
+      <div class="hb-line"></div>
+      <span>EPOCH // #12026</span>
+      <span class="hb-slashes">////////////////</span>
+      <span class="hb-accent">◢</span>
+    </div>
+  </footer>
+
+  <script src="assets/map-data.js?v=20261215_v2"></script>
+  <script src="assets/map.js?v=20261216"></script>
+</body>
+</html>

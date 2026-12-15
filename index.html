@@ -268,6 +268,7 @@
     </div>
     <div class="bgm-track-list">
       <button type="button" class="bgm-track-btn active" data-bgm-track="hikari">🎵 Hikari - Clovis Reyes &amp; VDYCD</button>
+      <button type="button" class="bgm-track-btn" data-bgm-track="wangyueming">🌙 望月明 - Soulloom苏洛牧</button>
       <button type="button" class="bgm-track-btn hidden" id="bgmCustomTrackBtn" data-bgm-track="custom">💿 自訂曲目：外部音樂檔</button>
     </div>
     <div class="bgm-custom-upload">
@@ -277,7 +278,7 @@
       <input type="file" id="bgmFileInput" accept="audio/*" class="hidden" />
     </div>
   </div>
-  <audio id="bgmCustomAudio" src="Hikari - Clovis Reyes & VDYCD - VDYCD.mp3" loop preload="auto"></audio>
+  <audio id="bgmCustomAudio" src="Hikari - Clovis Reyes & VDYCD - VDYCD.mp3" loop preload="none"></audio>
 
   <!-- Unified Base Layout: Giant Watermark & Left Vertical Navigation Rail -->
   <div class="pgr-bg-watermark pgr-hud-only" id="pgrBgWatermark" aria-hidden="true">ARELITA</div>
@@ -338,7 +339,7 @@
       </button>
       <button type="button" class="pgr-rail-item" data-pgr-tab="others">
         <span class="pgr-rail-en">OTHERS</span>
-        <span class="pgr-rail-zh">關係圖與擴充系統</span>
+        <span class="pgr-rail-zh">世界地圖與擴充系統</span>
       </button>
     </div>
   </aside>
@@ -597,14 +598,14 @@
           <span class="pgr-db-title">ILLUSTRATION 角色立繪 (41)</span>
           <span class="pgr-db-sub">4K無段縮放・全身立繪細節檢視</span>
         </button>
-        <a href="relations.html" class="pgr-dock-btn">
+        <a href="map.html" class="pgr-dock-btn">
           <span class="pgr-db-watermark">03</span>
           <div class="pgr-db-top">
-            <span class="pgr-db-code">03 // NETWORK</span>
+            <span class="pgr-db-code">03 // WORLD MAP</span>
             <span class="pgr-db-dot"></span>
           </div>
-          <span class="pgr-db-title">RELATIONS 角色關係圖譜 ↗</span>
-          <span class="pgr-db-sub">998條羈絆星網・魔國軍政階層</span>
+          <span class="pgr-db-title">WORLD MAP 現界立體地圖 ↗</span>
+          <span class="pgr-db-sub">3D全息地形網格・三大洲與25國情報</span>
         </a>
         <a href="compare.html" class="pgr-dock-btn">
           <span class="pgr-db-watermark">04</span>
@@ -689,8 +690,8 @@
               <button type="button" class="pgr-cs-btn primary" id="pgrCsOpenModalBtn">
                 <span>❖ FULL DOSSIER // 檢視完整能力與神權</span>
               </button>
-              <a href="relations.html" class="pgr-cs-btn secondary" id="pgrCsRelLink">
-                <span>🧬 RELATIONS // 角色關係星圖 ↗</span>
+              <a href="map.html" class="pgr-cs-btn secondary" id="pgrCsMapLink">
+                <span>🗺️ WORLD MAP // 現界立體地圖 ↗</span>
               </a>
             </div>
 
@@ -953,14 +954,14 @@
     <!-- ==================== TAB 5: PGR #OTHERS VERTICAL SPLIT COLUMNS ==================== -->
     <section id="tab-others" class="tab-panel">
       <div class="pgr-others-stage">
-        <a href="relations.html" class="pgr-other-col col-crimson">
+        <a href="map.html" class="pgr-other-col col-crimson">
           <div class="pgr-oc-bg" style="background-image:url('assets/banners/watercolor-2-mofeng.jpg');"></div>
           <div class="pgr-oc-hazard"></div>
           <div class="pgr-oc-content">
-            <span class="pgr-oc-num">01 // NETWORK</span>
-            <h3 class="pgr-oc-title">RELATIONS</h3>
-            <div class="pgr-oc-sub"><span class="line"></span><span>角色關係全景圖譜</span><span class="line"></span></div>
-            <p class="pgr-oc-desc">177 位角色單人球體關係圖、依關係變色連線、自由拖曳防重疊與魔國軍政階層</p>
+            <span class="pgr-oc-num">01 // WORLD MAP</span>
+            <h3 class="pgr-oc-title">WORLD MAP</h3>
+            <div class="pgr-oc-sub"><span class="line"></span><span>現界 3D 全息地圖</span><span class="line"></span></div>
+            <p class="pgr-oc-desc">互動式 3D FUI 地形網格、三大洲與 25 國領土情報、外交航線與雙色系高清匯出</p>
           </div>
         </a>
 
@@ -1051,6 +1052,6 @@
   </div>
 
   <script src="assets/data.js?v=20261213"></script>
-  <script src="assets/app.js?v=20261208_v3"></script>
+  <script src="assets/app.js?v=20261216"></script>
 </body>
 </html>

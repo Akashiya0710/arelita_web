@@ -1024,7 +1024,7 @@
             <div class="char-header-right-badges">
               ${c.power ? `<div class="badge-power" title="世界樹強度分級"><span class="bp-kicker">CLASS //</span> ⚡ 強度：${esc(c.power)}</div>` : ""}
               <a href="compare.html?left=${encodeURIComponent(c.id)}" target="_blank" rel="noopener" class="btn-compare-char" title="於新分頁將此角色加入能力對比">⚖️ 能力對比 ↗</a>
-              <a href="relations.html?char=${encodeURIComponent(c.name)}" target="_blank" rel="noopener" class="btn-compare-char btn-rel-char" title="於新分頁檢視此角色的人際關係星圖">🧬 關係圖譜 ↗</a>
+              <a href="map.html" target="_blank" rel="noopener" class="btn-compare-char btn-map-char" title="於新分頁開啟亞雷利塔現界 3D 全息地圖">🗺️ 世界地圖 ↗</a>
             </div>
           </div>
 
@@ -3180,18 +3180,19 @@
     updateBodyModalState();
   }
 
-  // ==================== BGM AUDIO ENGINE (Hikari MP3 & CUSTOM AUDIO) ====================
+  // ==================== BGM AUDIO ENGINE (Hikari & 望月明 MP3 & CUSTOM AUDIO) ====================
   const PGR_DEFAULT_BGM_SRC = "Hikari - Clovis Reyes & VDYCD - VDYCD.mp3";
+  const WANGYUEMING_BGM_SRC = "望月明 - Soulloom苏洛牧.mp3";
 
   const savedBgmVolRaw = localStorage.getItem("arelita_bgm_vol");
   const bgmSystem = {
     isPlaying: false,
-    track: "hikari", // 'hikari' | 'custom'
+    track: "hikari", // 'hikari' | 'wangyueming' | 'custom'
     volume: (savedBgmVolRaw !== null && savedBgmVolRaw !== "" ? Number(savedBgmVolRaw) : 8) / 100,
     ctx: null,
     customObjectUrl: "",
     pendingAutoPlay: false,
-    userManuallyPaused: false,
+    userManuallyPaused: true,
     primed: false
   };
 
@@ -3207,7 +3208,7 @@
         audioEl.src = bgmSystem.customObjectUrl;
       }
     } else {
-      const targetFile = PGR_DEFAULT_BGM_SRC;
+      const targetFile = bgmSystem.track === "wangyueming" ? WANGYUEMING_BGM_SRC : PGR_DEFAULT_BGM_SRC;
       const targetEncoded = encodeURI(targetFile);
       const currentAttr = audioEl.getAttribute("src") || "";
       if (currentAttr !== targetFile && !audioEl.src.endsWith(targetEncoded)) {
@@ -3303,8 +3304,8 @@
   }
 
   function autoStartBgmAfterIntro() {
-    if (bgmSystem.userManuallyPaused || bgmSystem.isPlaying) return;
-    startBgmPlayback(true);
+    // Autoplay disabled by default: keep BGM off on site open until user manually starts playback
+    return;
   }
 
   function updateBgmUI() {
@@ -3353,8 +3354,10 @@
     const customTrackBtn = document.getElementById("bgmCustomTrackBtn");
     const audioEl = getBgmAudioElement();
 
-    bgmSystem.track = "hikari";
-    localStorage.setItem("arelita_bgm_track", "hikari");
+    const savedTrack = localStorage.getItem("arelita_bgm_track");
+    bgmSystem.track = savedTrack === "wangyueming" ? "wangyueming" : "hikari";
+    bgmSystem.isPlaying = false;
+    bgmSystem.userManuallyPaused = true;
     ensureBgmAudioSource();
     updateBgmUI();
 
@@ -3385,6 +3388,8 @@
         const chosen = btn.getAttribute("data-bgm-track");
         if (chosen === "custom" && bgmSystem.customObjectUrl) {
           bgmSystem.track = "custom";
+        } else if (chosen === "wangyueming") {
+          bgmSystem.track = "wangyueming";
         } else {
           bgmSystem.track = "hikari";
         }
@@ -3736,7 +3741,6 @@
     const ribEl = document.getElementById("pgrCsRibbon");
     const bgNameEl = document.getElementById("pgrCsBgName");
     const pageEl = document.getElementById("pgrCsPageNum");
-    const relLink = document.getElementById("pgrCsRelLink");
 
     if (nameEl) nameEl.innerHTML = formatCharacterDisplayName(c.name);
     if (epEl) epEl.textContent = `OMNIFRAME // ${epithet}`;
@@ -3768,9 +3772,6 @@
       const curStr = String(pgrConstructIdx + 1).padStart(2, "0");
       const totStr = String(pgrConstructList.length).padStart(2, "0");
       pageEl.textContent = `■ ${curStr} / ${totStr} ■`;
-    }
-    if (relLink) {
-      relLink.href = `relations.html?char=${encodeURIComponent(c.name)}`;
     }
     renderPgrConstructAvatarStrip();
   }
@@ -3983,7 +3984,7 @@
     attributes: { code: "EVENT 04", title: "ELEMENTS // 全屬性圖鑑", page: "04", watermark: "ELEMENTS" },
     stories: { code: "EVENT 05", title: "CHRONICLES // 劇情文庫", page: "05", watermark: "CHRONICLES" },
     gallery: { code: "EVENT 06", title: "CHARACTER ILLUSTRATION // 角色形象立繪", page: "06", watermark: "ILLUSTRATION" },
-    others: { code: "EVENT 07", title: "OTHERS // 關係圖與擴充系統", page: "07", watermark: "SYSTEMS" }
+    others: { code: "EVENT 07", title: "OTHERS // 世界地圖與擴充系統", page: "07", watermark: "SYSTEMS" }
   };
 
   function updatePgrSectionHud(tabName) {
@@ -4169,7 +4170,6 @@
       clearStageTimers();
 
       unlockAudioEngine();
-      primeBgmAudio();
 
       if (bar) bar.style.transform = "scaleX(1)";
       if (arcEl) arcEl.style.strokeDashoffset = "0";
@@ -4207,7 +4207,6 @@
         splash.classList.add("is-removed");
         splash.classList.remove("is-charging", "is-slash-1", "is-slash-2");
         document.body.classList.remove("intro-active");
-        autoStartBgmAfterIntro();
         if (typeof window !== "undefined") {
           const prewarmRoster = () => {
             if (!state.renderedTabs.has("characters")) {
@@ -4295,14 +4294,12 @@
       if (e) e.stopPropagation();
       userInteracted = true;
       unlockAudioEngine();
-      primeBgmAudio();
       finishIntro();
     };
 
     const onUserInteraction = () => {
       userInteracted = true;
       unlockAudioEngine();
-      primeBgmAudio();
       if (waitingForClickAt100) {
         finishIntro();
       }
@@ -4311,7 +4308,6 @@
     const onSplashClick = () => {
       userInteracted = true;
       unlockAudioEngine();
-      primeBgmAudio();
       if (waitingForClickAt100) {
         finishIntro();
       }
@@ -4320,7 +4316,6 @@
     const onKeyDown = (e) => {
       userInteracted = true;
       unlockAudioEngine();
-      primeBgmAudio();
       if (waitingForClickAt100 || e.key === "Enter" || e.key === " " || e.key === "Escape") {
         finishIntro();
       }

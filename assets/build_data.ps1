@@ -14,6 +14,7 @@ $explicitImageMap = @{
     "蒂雅 歐斯拉 特蘿" = "亞雷利塔角色形象/蒂雅.png"
     "雷風 克斯拉 修羅" = "亞雷利塔角色形象/雷風.png"
     "烈火 阿斯拉 修羅" = "亞雷利塔角色形象/烈火.png"
+    "烈火 艾克斯 修羅" = "亞雷利塔角色形象/烈火.png"
     "忻天 艾姆雷朵 薩恩" = "亞雷利塔角色形象/忻天.png"
     "蘿克莉絲 菲爾德 慕夏" = "亞雷利塔角色形象/蘿克莉絲_菲爾德.png"
     "塞西莉雅 瑪德萊特" = "亞雷利塔角色形象/塞西莉亞_瑪德萊特.png"
@@ -343,25 +344,44 @@ Get-ChildItem -Path "人設資料" -Recurse -File | Where-Object {
     $characters.Add($cObj)
 }
 
-# Preserve canonical IDs from assets/relations_data.js if present
-$relDataPath = Join-Path $rootPath "assets\relations_data.js"
-if (Test-Path $relDataPath) {
-    $relRaw = Get-Content -Path $relDataPath -Raw -Encoding UTF8
-    $relJsonStr = $relRaw -replace '^window\.ARELITA_RELATIONS\s*=\s*window\.ARELITA_RELATIONS_DATA\s*=\s*', '' -replace ';\s*$', ''
+# Preserve canonical IDs from existing assets/data.js if present
+$existingDataPath = Join-Path $rootPath "assets\data.js"
+if (Test-Path $existingDataPath) {
+    $exRaw = Get-Content -Path $existingDataPath -Raw -Encoding UTF8
+    $exJsonStr = $exRaw -replace '^\s*window\.ARELITA_DATA\s*=\s*', '' -replace ';\s*$', ''
     try {
-        $relData = $relJsonStr | ConvertFrom-Json
-        $relByNorm = @{}
-        foreach ($n in $relData.nodes) {
+        $exData = $exJsonStr | ConvertFrom-Json
+        $exByNorm = @{}
+        foreach ($n in $exData.characters) {
             $norm = ($n.name -replace '[\s~~\?\？・•]', '').Trim()
-            $relByNorm[$norm] = $n.id
+            if ($norm) { $exByNorm[$norm] = $n.id }
+            if ($n.fileName) {
+                $normFn = ($n.fileName -replace '[\s~~\?\？・•]', '').Trim()
+                if ($normFn) { $exByNorm[$normFn] = $n.id }
+            }
+        }
+        $usedIds = @{}
+        $maxIdNum = 0
+        foreach ($idVal in $exByNorm.Values) {
+            $num = [int]($idVal -replace '^char-', '')
+            if ($num -gt $maxIdNum) { $maxIdNum = $num }
         }
         foreach ($c in $characters) {
             $norm1 = ($c.name -replace '[\s~~\?\？・•]', '').Trim()
             $norm2 = ($c.fileName -replace '[\s~~\?\？・•]', '').Trim()
-            if ($relByNorm.ContainsKey($norm1)) {
-                $c.id = $relByNorm[$norm1]
-            } elseif ($relByNorm.ContainsKey($norm2)) {
-                $c.id = $relByNorm[$norm2]
+            $matchedId = $null
+            if ($exByNorm.ContainsKey($norm1)) {
+                $matchedId = $exByNorm[$norm1]
+            } elseif ($exByNorm.ContainsKey($norm2)) {
+                $matchedId = $exByNorm[$norm2]
+            }
+            if ($matchedId -and -not $usedIds.ContainsKey($matchedId)) {
+                $c.id = $matchedId
+                $usedIds[$matchedId] = $true
+            } else {
+                $maxIdNum++
+                $c.id = "char-$maxIdNum"
+                $usedIds[$c.id] = $true
             }
         }
         $sortedChars = $characters | Sort-Object { [int]($_.id -replace '^char-', '') }

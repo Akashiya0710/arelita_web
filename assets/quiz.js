@@ -1088,7 +1088,7 @@
                   : ""
               }
               <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.3rem;">
-                <a href="relations.html" target="_blank" class="res-action-btn">🧬 前往關係圖譜檢視人際網 ↗</a>
+                <a href="map.html" target="_blank" class="res-action-btn">🗺️ 前往世界地圖探索現界 ↗</a>
                 <a href="compare.html?left=${encodeURIComponent(c.id)}" target="_blank" class="res-action-btn">⚖️ 在能力對比中檢視全術式 ↗</a>
               </div>
             </div>
